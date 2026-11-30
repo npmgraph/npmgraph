@@ -2,23 +2,30 @@
 /* It's as long as the text needs, since it shows URLs, except on tight screens, where it's full width. */
 .loader {
   position: fixed;
-  /* Clear of desktop browsers' native status bar */
-  bottom: max(15px, env(safe-area-inset-bottom));
+  bottom: 0;
   left: 0;
   z-index: 99;
   box-sizing: border-box;
   box-shadow: 0 0 6px var(--bg-root);
-  border-radius: 0 0.5em 0.5em 0;
+  border-top-right-radius: 0.5em;
   background: var(--bg-root);
-  padding: 0 0.75em;
+  padding: 0 0.75em env(safe-area-inset-bottom);
   max-width: 100%;
-  height: var(--loader-height);
+  height: calc(var(--loader-height) + env(safe-area-inset-bottom));
 
   overflow: hidden;
   pointer-events: none;
   line-height: var(--loader-height);
   text-overflow: ellipsis;
   white-space: nowrap;
+
+  /* Clear of the native status bar, which only shows when hovering links */
+  @media (hover: hover) {
+    bottom: 15px;
+    border-radius: 0 0.5em 0.5em 0;
+    padding-bottom: 0;
+    height: var(--loader-height);
+  }
 
   @media (aspect-ratio <= 2/3), (width <= 700px) {
     right: 0;
