@@ -2,16 +2,17 @@
 /* It's as long as the text needs, since it shows URLs, except on tight screens, where it's full width. */
 .loader {
   position: fixed;
-  bottom: 0;
+  /* Clear of desktop browsers' native status bar */
+  bottom: max(15px, env(safe-area-inset-bottom));
   left: 0;
   z-index: 99;
   box-sizing: border-box;
   box-shadow: 0 0 6px var(--bg-root);
-  border-top-right-radius: 0.5em;
+  border-radius: 0 0.5em 0.5em 0;
   background: var(--bg-root);
-  padding: 0 0.75em env(safe-area-inset-bottom);
+  padding: 0 0.75em;
   max-width: 100%;
-  height: calc(var(--loader-height) + env(safe-area-inset-bottom));
+  height: var(--loader-height);
 
   overflow: hidden;
   pointer-events: none;
@@ -21,7 +22,7 @@
 
   @media (aspect-ratio <= 2/3), (width <= 700px) {
     right: 0;
-    border-top-right-radius: 0;
+    border-radius: 0;
   }
 }
 
