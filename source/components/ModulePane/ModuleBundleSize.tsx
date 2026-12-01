@@ -23,9 +23,9 @@ export default function ModuleBundleSize({ module }: { module: Module }) {
 async function describeError(error: unknown): Promise<string> {
   const cause = error instanceof Error ? error.cause : error;
   if (cause instanceof HttpError && cause.response) {
-    type BundlePhobiaError = { error?: { code?: string; message?: string } };
-
     try {
+      type BundlePhobiaError = { error?: { code?: string; message?: string } };
+
       // BundlePhobia explains failed builds in the response body
       const body = (await cause.response.json()) as BundlePhobiaError;
       if (body.error?.message) {
