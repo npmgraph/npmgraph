@@ -53,12 +53,12 @@ async function fetchModuleFromNPM(
   const packument = await getNPMPackument(moduleName, signal);
 
   if (!packument) {
-    throw new Error(`Could not find ${moduleName} module`);
+    throw new Error(`The registry has no package named ${moduleName}.`);
   }
 
   // Handle unpublished packages
   if (packument.time && 'unpublished' in packument.time) {
-    throw new Error(`${moduleName} has been unpublished`);
+    throw new Error(`${moduleName} was unpublished from the registry.`);
   }
 
   // Match best version from manifest
@@ -67,8 +67,8 @@ async function fetchModuleFromNPM(
   if (!packumentVersion) {
     throw new Error(
       version
-        ? `${moduleName} does not have a version ${version}`
-        : `${moduleName} has no published versions`,
+        ? `${moduleName} exists, but has no version matching ${version}.`
+        : `${moduleName} has no published versions.`,
     );
   }
 
@@ -165,10 +165,12 @@ export async function getModule(
       module = await promise;
     } catch (error) {
       // Same message for every failure, with the key the user entered (not the rewritten URL)
-      if (error instanceof HttpError) {
-        error.message = `Failed to get ${moduleKey} (code = ${error.code})`;
-      } else if (isHttpModule(moduleKey) && error instanceof Error) {
-        error.message = `Failed to get ${moduleKey}`;
+      if (error instanceof Error) {
+        if (error.cause instanceof HttpError) {
+          error.message = `Failed to get ${moduleKey} (HTTP ${error.cause.code})`;
+        } else if (isHttpModule(moduleKey)) {
+          error.message = `Failed to get ${moduleKey}`;
+        }
       }
 
       module = Module.stub(moduleKey, error as Error);
@@ -215,7 +217,12 @@ function isQueryMatch(
     case QueryType.Default: {
       const [name, version] = parseModuleKey(queryValue);
       return (
-        module.name === name && (!version || satisfies(module.version, version))
+        module.name === name &&
+        (!version ||
+          // A stub's version is the range that failed to resolve, not a version
+          (module.isStub
+            ? module.version === version
+            : satisfies(module.version, version)))
       );
     }
 
@@ -232,6 +239,8 @@ function isQueryMatch(
 export function queryModuleCache(
   queryType: QueryTypeValue,
   queryValue: string,
+  // Only match modules with a key in here, e.g. the ones in the graph
+  scope?: ReadonlyMap<string, unknown>,
 ) {
   const results = new Map<string, Module>();
 
@@ -245,7 +254,7 @@ export function queryModuleCache(
   }
 
   for (const { module } of moduleCache.values()) {
-    if (!module) {
+    if (!module || (scope && !scope.has(module.key))) {
       continue;
     }
 
