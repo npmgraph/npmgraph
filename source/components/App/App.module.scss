@@ -16,7 +16,6 @@
 .stickyTop {
   flex-shrink: 0;
   background: var(--tabs-bg) var(--bg-gradient);
-  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   color-scheme: dark;
 
   // The header is always dark
@@ -27,7 +26,6 @@
   display: flex;
   position: relative;
   flex-grow: 1;
-  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   min-height: 0;
 }
 
