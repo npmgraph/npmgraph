@@ -9,9 +9,9 @@
   box-shadow: 0 0 6px var(--bg-root);
   border-top-right-radius: 0.5em;
   background: var(--bg-root);
-  padding: 0 0.75em env(safe-area-inset-bottom);
+  padding: 0 0.75em 34px;
   max-width: 100%;
-  height: calc(var(--loader-height) + env(safe-area-inset-bottom));
+  height: calc(var(--loader-height) + 34px);
 
   overflow: hidden;
   pointer-events: none;
@@ -21,15 +21,14 @@
 
   /* Clear of the native status bar, which only shows when hovering links */
   @media (hover: hover) {
-    bottom: 15px;
-    border-radius: 0 0.5em 0.5em 0;
-    padding-bottom: 0;
-    height: var(--loader-height);
+    html:has(a:hover) & {
+      bottom: 28px;
+    }
   }
 
   @media (aspect-ratio <= 2/3), (width <= 700px) {
     right: 0;
-    border-radius: 0;
+    border-top-right-radius: 0;
   }
 }
 
