@@ -26,32 +26,32 @@ async function request(
     init.signal = AbortSignal?.timeout(init.timeout);
   }
 
-  const send = async () => {
-    try {
-      const response = await fetch(input, init);
-      if (response.ok) {
-        return (await response.json()) as unknown;
-      }
+  const finish = init.silent
+    ? () => {}
+    : activity?.start(`Fetching ${decodeURIComponent(url)}`);
 
-      const error = new HttpError(response.status);
-      error.stack = traceError.stack;
-      throw error;
-    } catch (error) {
-      const message = `Failed to get ${url}`;
-
-      // `message` is read-only on DOMExceptions (e.g. timeouts and aborts)
-      if (error instanceof Error && !(error instanceof DOMException)) {
-        error.message = message;
-        throw error;
-      }
-
-      throw new Error(message, { cause: error });
+  try {
+    const response = await fetch(input, init);
+    if (response.ok) {
+      return (await response.json()) as unknown;
     }
-  };
 
-  return init.silent || !activity
-    ? send()
-    : activity.run(`Fetching ${decodeURIComponent(url)}`, send);
+    const error = new HttpError(response.status);
+    error.stack = traceError.stack;
+    throw error;
+  } catch (error) {
+    const message = `Failed to get ${url}`;
+
+    // `message` is read-only on DOMExceptions (e.g. timeouts and aborts)
+    if (error instanceof Error && !(error instanceof DOMException)) {
+      error.message = message;
+      throw error;
+    }
+
+    throw new Error(message, { cause: error });
+  } finally {
+    finish?.();
+  }
 }
 
 // Shares in-flight and finished requests. Failures are settled so they're cached too, not retried
