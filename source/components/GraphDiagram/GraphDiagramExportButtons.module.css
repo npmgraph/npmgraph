@@ -11,7 +11,7 @@
   background: var(--bg0);
   padding: 4px 8px;
   width: max-content;
-  max-width: min(20em, calc(100vw - 2em));
+  max-width: min(20em, calc(100dvw - 2em));
   white-space: pre-wrap;
 }
 
