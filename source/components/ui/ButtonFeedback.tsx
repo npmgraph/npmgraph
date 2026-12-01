@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { cn } from '../../lib/dom.ts';
 import * as styles from './ButtonFeedback.module.css';
+
+type Feedback = { message: string; error?: unknown };
 
 // Feedback that clears itself after a few seconds. `run` shows the message the
 // callback returns, or the message of the error it throws
 export function useFeedback() {
-  const [feedback, setFeedback] = useState<string>();
+  const [feedback, setFeedback] = useState<Feedback>();
 
   useEffect(() => {
     if (!feedback) {
@@ -23,9 +26,12 @@ export function useFeedback() {
   const run = useCallback(async (callback: () => string | Promise<string>) => {
     setFeedback(undefined);
     try {
-      setFeedback(await callback());
+      setFeedback({ message: await callback() });
     } catch (error) {
-      setFeedback(error instanceof Error ? error.message : String(error));
+      setFeedback({
+        message: error instanceof Error ? error.message : String(error),
+        error,
+      });
     }
   }, []);
 
@@ -37,14 +43,20 @@ export function ButtonFeedback({
   feedback,
   children,
 }: {
-  feedback?: string;
+  feedback?: Feedback;
   children: ReactNode;
 }) {
   return (
     <div className={styles.wrapper}>
       {feedback && (
-        <div role="status" className={styles.feedback}>
-          {feedback}
+        <div
+          role="status"
+          className={cn(
+            styles.feedback,
+            feedback.error !== undefined && styles.error,
+          )}
+        >
+          {feedback.message}
         </div>
       )}
       {children}
