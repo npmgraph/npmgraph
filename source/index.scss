@@ -44,6 +44,11 @@
   --accent: #da6200;
   --text-on-accent: white;
 
+  // Release timeline: a purple → amber ramp, prereleases outlined in pink
+  --release-minor: oklch(0.52 0.2 305);
+  --release-patch: oklch(0.84 0.16 85);
+  --release-prerelease: oklch(0.68 0.2 10);
+
   // Neutral ramp, from text (0) to background (100)
   @for $i from 0 through 10 {
     --grey#{($i) * 10}: #{neutral($i * 10%)};
