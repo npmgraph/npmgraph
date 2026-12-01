@@ -44,10 +44,7 @@ export default function GraphDiagramExportButtons() {
                 title="Copy graph as PNG"
                 onClick={() => {
                   setIsCopying(false);
-                  void runWithFeedback(
-                    copyPng,
-                    'Unable to copy image to clipboard',
-                  );
+                  void runWithFeedback(copyPng);
                 }}
               >
                 <PngIcon />
@@ -161,14 +158,31 @@ async function rasterize(
 }
 
 async function copyPng() {
-  // write() (below) needs to be called synchronously so Safari still sees the
-  // click's user activation.  Hence, we don't await here but, rather, pass a
-  // promise to ClipboardItem, below
-  const { blob, isCapped } = renderPng();
-  await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-  return isCapped
-    ? 'Graph image copied to clipboard (scaled down to 8 megapixels)'
-    : 'Graph image copied to clipboard';
+  try {
+    // write() (below) needs to be called synchronously so Safari still sees the
+    // click's user activation.  Hence, we don't await here but, rather, pass a
+    // promise to ClipboardItem, below
+    const { blob, isCapped } = renderPng();
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    return isCapped
+      ? 'Graph image copied to clipboard (scaled down to 8 megapixels)'
+      : 'Graph image copied to clipboard';
+  } catch (error) {
+    if (
+      error instanceof DOMException &&
+      error.name === 'NotAllowedError' &&
+      !document.hasFocus()
+    ) {
+      // User switched away from the page; not an app error
+      throw new Error(
+        'Unable to copy image. Keep this window focused and try again.',
+        { cause: error },
+      );
+    }
+
+    reportError(error);
+    throw new Error('Unable to copy image to clipboard', { cause: error });
+  }
 }
 
 function downloadSvg(query: string[]) {

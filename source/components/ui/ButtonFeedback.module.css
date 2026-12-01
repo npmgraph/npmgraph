@@ -14,9 +14,3 @@
   max-width: min(20em, 100dvw - 2em);
   white-space: pre-wrap;
 }
-
-.error {
-  border-color: transparent;
-  background: var(--accent);
-  color: var(--text-on-accent);
-}
