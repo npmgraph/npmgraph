@@ -1,7 +1,9 @@
 import { Suspense, use } from 'react';
+import simplur from 'simplur';
 import usePromise from '../../hooks/usePromise.ts';
 import type { BundlePhobiaData } from '../../lib/fetch-types.ts';
 import fetchJson from '../../lib/fetchJson.ts';
+import HttpError from '../../lib/HttpError.ts';
 import type Module from '../../lib/Module.ts';
 import { hasTreemap } from '../../lib/treemap-util.ts';
 import { ExternalLink } from '../ui/ExternalLink.tsx';
@@ -18,15 +20,36 @@ export default function ModuleBundleSize({ module }: { module: Module }) {
   return <RemoteModuleBundleSize name={name} version={version} />;
 }
 
-async function loadBundleInfo(apiUrl: string) {
+async function describeError(error: unknown): Promise<string> {
+  const cause = error instanceof Error ? error.cause : error;
+  if (cause instanceof HttpError && cause.response) {
+    type BundlePhobiaError = { error?: { code?: string; message?: string } };
+
+    try {
+      // BundlePhobia explains failed builds in the response body
+      const body = (await cause.response.json()) as BundlePhobiaError;
+      if (body.error?.message) {
+        return `${body.error.code ?? cause.message}: ${body.error.message}`;
+      }
+    } catch {
+      // Not JSON, so the status is all there is
+    }
+  }
+
+  return cause instanceof Error ? cause.message : String(cause);
+}
+
+// The error is returned as text, to be shown by the consumer
+async function loadBundleInfo(
+  apiUrl: string,
+): Promise<BundlePhobiaData | string> {
   try {
     return await fetchJson<BundlePhobiaData>(apiUrl, {
       silent: true,
       timeout: 5000,
     });
-  } catch {
-    // Handled by the consumer
-    return undefined;
+  } catch (error) {
+    return describeError(error);
   }
 }
 
@@ -56,13 +79,13 @@ function BundleInfo({
   promise,
   bpUrl,
 }: {
-  promise: Promise<BundlePhobiaData | undefined>;
+  promise: Promise<BundlePhobiaData | string>;
   bpUrl: string;
 }) {
   const bundleInfo = use(promise);
 
-  if (!bundleInfo) {
-    return 'Bundle size not available';
+  if (typeof bundleInfo === 'string') {
+    return `Bundle size not available: ${bundleInfo}`;
   }
 
   return (
@@ -75,6 +98,12 @@ function BundleInfo({
             Data source: <ExternalLink href={bpUrl}>BundlePhobia</ExternalLink>
           </p>
         </>
+      ) : bundleInfo.dependencyCount > 0 ? (
+        <p>
+          <ExternalLink href={bpUrl}>BundlePhobia</ExternalLink> has no size
+          breakdown for its{' '}
+          {simplur`${bundleInfo.dependencyCount} dependenc[y|ies]`}.
+        </p>
       ) : null}
     </>
   );

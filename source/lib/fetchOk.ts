@@ -11,5 +11,5 @@ export default async function fetchOk(
     return response;
   }
 
-  throw new HttpError(response.status);
+  throw new HttpError(response.status, undefined, response);
 }
