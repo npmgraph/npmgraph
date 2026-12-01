@@ -8,7 +8,7 @@
   gap: 0.4em;
   margin: 0;
   border: solid 1px var(--bg1);
-  border-radius: var(--rad-sm);
+  border-radius: var(--rad);
   background: var(--bg0);
   padding: 6px;
   color: var(--text);
@@ -60,13 +60,13 @@
     margin-left: -1px;
   }
   &:first-child {
-    border-radius: var(--rad-sm) 0 0 var(--rad-sm);
+    border-radius: var(--rad) 0 0 var(--rad);
   }
   &:last-child {
-    border-radius: 0 var(--rad-sm) var(--rad-sm) 0;
+    border-radius: 0 var(--rad) var(--rad) 0;
   }
   &:only-child {
-    border-radius: var(--rad-sm);
+    border-radius: var(--rad);
   }
 }
 
@@ -76,13 +76,13 @@
     margin-top: -1px;
   }
   &:first-child {
-    border-radius: var(--rad-sm) var(--rad-sm) 0 0;
+    border-radius: var(--rad) var(--rad) 0 0;
   }
   &:last-child {
-    border-radius: 0 0 var(--rad-sm) var(--rad-sm);
+    border-radius: 0 0 var(--rad) var(--rad);
   }
   &:only-child {
-    border-radius: var(--rad-sm);
+    border-radius: var(--rad);
   }
 }
 

@@ -7,7 +7,7 @@
 
 .severity {
   flex: none;
-  border-radius: var(--rad-sm);
+  border-radius: var(--rad);
   width: 5em;
   color: var(--text);
   text-align: center;

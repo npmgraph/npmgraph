@@ -8,7 +8,7 @@
 
 .tag {
   @include button-reset;
-  border-radius: var(--rad-lg);
+  border-radius: var(--rad-full);
   background-color: var(--bg1);
   padding: 2px 8px;
   overflow: hidden;

@@ -1,6 +1,6 @@
 .root {
   margin: 0.5rem;
-  border-radius: 0.3rem;
+  border-radius: var(--rad);
   background-color: var(--bg1);
   padding: 0.2rem;
 }

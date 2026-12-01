@@ -18,7 +18,7 @@
   box-sizing: border-box;
   outline: none;
   border: 1px solid var(--border);
-  border-radius: 1em;
+  border-radius: var(--rad-full);
   background: var(--bg-root);
   padding: 0.3em 0.7em;
   width: 100%;

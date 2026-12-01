@@ -7,7 +7,7 @@
     flex-grow: 1;
     box-sizing: border-box;
     border: solid 1px var(--border);
-    border-radius: 4px;
+    border-radius: var(--rad);
     padding: 0.3em 0.7em;
     height: 2.2em; /* Same as the colorizer select */
     font: inherit;
