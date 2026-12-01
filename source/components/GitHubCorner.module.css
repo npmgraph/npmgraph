@@ -16,9 +16,16 @@
     color: var(--text-on-accent);
   }
 
-  .mirror {
+  /* Mirrors the corner, forming a V in the notch's area */
+  &::after {
+    position: absolute;
+    top: 0;
     right: calc(env(safe-area-inset-right) - 80px);
-    scale: -1 1;
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+    background: var(--accent);
+    width: 80px;
+    height: 80px;
+    content: '';
   }
 }
 .root :global(.arm) {
