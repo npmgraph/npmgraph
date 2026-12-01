@@ -4,13 +4,8 @@
   display: flex;
   position: relative;
   flex: 1;
-  padding-inline-start: env(safe-area-inset-left);
   min-width: 0;
   min-height: 0;
-
-  @include tight-screen {
-    padding-inline-end: env(safe-area-inset-right);
-  }
 }
 
 .viewport {
@@ -33,10 +28,16 @@
   display: flex;
   position: relative;
   flex: 1;
+  /* The map reaches the screen edges, but its content stays in the safe area */
   padding: 24px;
+  padding-inline-start: calc(24px + env(safe-area-inset-left));
   min-width: 0;
   user-select: none;
   -webkit-user-select: none;
+
+  @include tight-screen {
+    padding-inline-end: calc(24px + env(safe-area-inset-right));
+  }
 
   &.graphvizLoading,
   &.graphvizFailed {
