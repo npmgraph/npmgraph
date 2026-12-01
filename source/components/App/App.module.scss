@@ -4,7 +4,7 @@
   display: flex;
   flex-grow: 1;
   flex-direction: column;
-  height: 100svh;
+  height: 100lvh;
   --loader-height: 2em;
 
   &.loading {
@@ -16,6 +16,7 @@
 .stickyTop {
   flex-shrink: 0;
   background: var(--tabs-bg) var(--bg-gradient);
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   color-scheme: dark;
 
   // The header is always dark
@@ -39,14 +40,14 @@
   body,
   .root {
     height: auto;
-    min-height: 100svh;
+    min-height: 100lvh;
   }
   .root {
     --inspector-size: auto;
 
     /* The graph pans and zooms in place, so it fills the screen instead of the page scrolling */
     &.fixedHeight {
-      height: 100svh;
+      height: 100lvh;
     }
   }
   .stickyTop {

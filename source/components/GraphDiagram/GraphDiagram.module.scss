@@ -4,8 +4,13 @@
   display: flex;
   position: relative;
   flex: 1;
+  padding-inline-start: env(safe-area-inset-left);
   min-width: 0;
   min-height: 0;
+
+  @include tight-screen {
+    padding-inline-end: env(safe-area-inset-right);
+  }
 }
 
 .viewport {
@@ -54,7 +59,7 @@
   transition:
     opacity 0.15s,
     visibility 0.15s;
-  inset: auto auto 1em 1em;
+  inset: auto auto 1em calc(1em + env(safe-area-inset-left));
 
   @include tight-screen {
     position: fixed;
