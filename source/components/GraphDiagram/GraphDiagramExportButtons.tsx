@@ -26,7 +26,7 @@ export default function GraphDiagramExportButtons() {
   const [graph] = useGlobalState('graph');
   const [query] = useQuery();
   const [isCopying, setIsCopying] = useState(false);
-  const [feedback, setFeedback] = useFeedback();
+  const [feedback, runWithFeedback] = useFeedback();
 
   return (
     <>
@@ -48,8 +48,10 @@ export default function GraphDiagramExportButtons() {
                 title="Copy graph as PNG"
                 onClick={() => {
                   setIsCopying(false);
-                  setFeedback(undefined);
-                  void copyPng().then(setFeedback);
+                  void runWithFeedback(
+                    copyPng,
+                    'Unable to copy image to clipboard',
+                  );
                 }}
               >
                 <PngIcon />
@@ -58,7 +60,7 @@ export default function GraphDiagramExportButtons() {
                 title="Copy graph as Mermaid in Markdown"
                 onClick={() => {
                   setIsCopying(false);
-                  setFeedback(
+                  void runWithFeedback(() =>
                     copy(`\`\`\`mermaid\n${composeMermaid({ graph })}\n\`\`\``)
                       ? { message: 'Copied graph as text' }
                       : { message: 'Could not copy graph', isError: true },
@@ -157,34 +159,16 @@ async function rasterize(
 }
 
 async function copyPng(): Promise<Feedback> {
-  try {
-    // write() (below) needs to be called synchronously so Safari still sees the
-    // click's user activation.  Hence, we don't await here but, rather, pass a
-    // promise to ClipboardItem, below
-    const { blob, isCapped } = renderPng();
-    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-    return {
-      message: isCapped
-        ? 'Graph image copied to clipboard (scaled down to 8 megapixels)'
-        : 'Graph image copied to clipboard',
-    };
-  } catch (error) {
-    if (
-      error instanceof DOMException &&
-      error.name === 'NotAllowedError' &&
-      !document.hasFocus()
-    ) {
-      // User switched away from the page; not an app error
-      return {
-        message:
-          'Unable to copy image. Keep this window focused and try again.',
-        isError: true,
-      };
-    }
-
-    reportError(error);
-    return { message: 'Unable to copy image to clipboard', isError: true };
-  }
+  // write() (below) needs to be called synchronously so Safari still sees the
+  // click's user activation.  Hence, we don't await here but, rather, pass a
+  // promise to ClipboardItem, below
+  const { blob, isCapped } = renderPng();
+  await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+  return {
+    message: isCapped
+      ? 'Graph image copied to clipboard (scaled down to 8 megapixels)'
+      : 'Graph image copied to clipboard',
+  };
 }
 
 function downloadSvg(query: string[]) {
