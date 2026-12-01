@@ -9,9 +9,9 @@
   box-shadow: 0 0 6px var(--bg-root);
   border-top-right-radius: 0.5em;
   background: var(--bg-root);
-  padding: 0 0.75em 34px;
+  padding: 0 0.75em env(safe-area-inset-bottom);
   max-width: 100%;
-  height: calc(var(--loader-height) + 34px);
+  height: calc(var(--loader-height) + env(safe-area-inset-bottom));
 
   overflow: hidden;
   pointer-events: none;
