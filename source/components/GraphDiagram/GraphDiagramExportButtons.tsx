@@ -58,14 +58,14 @@ export default function GraphDiagramExportButtons() {
                   setIsCopying(false);
                   void runWithFeedback(() => {
                     if (
-                      !copy(
+                      copy(
                         `\`\`\`mermaid\n${composeMermaid({ graph })}\n\`\`\``,
                       )
                     ) {
-                      throw new Error('Could not copy graph');
+                      return 'Copied graph as text';
                     }
 
-                    return 'Copied graph as text';
+                    throw new Error('Could not copy graph');
                   });
                 }}
               >
