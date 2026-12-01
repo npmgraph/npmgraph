@@ -1,4 +1,5 @@
 import pMemoize from 'p-memoize';
+import fetchOk from './fetchOk.ts';
 import HttpError from './HttpError.ts';
 import type LoadActivity from './LoadActivity.ts';
 
@@ -26,32 +27,31 @@ async function request(
     init.signal = AbortSignal?.timeout(init.timeout);
   }
 
-  const finish = init.silent
-    ? () => {}
-    : activity?.start(`Fetching ${decodeURIComponent(url)}`);
-
-  try {
-    const response = await fetch(input, init);
-    if (response.ok) {
+  const send = async () => {
+    try {
+      const response = await fetchOk(input, init);
       return (await response.json()) as unknown;
+    } catch (error) {
+      // Point the trace at the caller instead of at fetch internals
+      if (error instanceof HttpError) {
+        error.stack = traceError.stack;
+      }
+
+      const message = `Failed to get ${url}`;
+
+      // `message` is read-only on DOMExceptions (e.g. timeouts and aborts)
+      if (error instanceof Error && !(error instanceof DOMException)) {
+        error.message = message;
+        throw error;
+      }
+
+      throw new Error(message, { cause: error });
     }
+  };
 
-    const error = new HttpError(response.status);
-    error.stack = traceError.stack;
-    throw error;
-  } catch (error) {
-    const message = `Failed to get ${url}`;
-
-    // `message` is read-only on DOMExceptions (e.g. timeouts and aborts)
-    if (error instanceof Error && !(error instanceof DOMException)) {
-      error.message = message;
-      throw error;
-    }
-
-    throw new Error(message, { cause: error });
-  } finally {
-    finish?.();
-  }
+  return init.silent
+    ? send()
+    : (activity?.run(`Fetching ${decodeURIComponent(url)}`, send) ?? send());
 }
 
 // Shares in-flight and finished requests. Failures are settled so they're cached too, not retried
