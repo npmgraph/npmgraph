@@ -11,6 +11,7 @@ export default function GitHubCorner() {
       aria-label="View source on GitHub"
     >
       <GitHubCornerSvg />
+      <GitHubCornerSvg className={styles.mirror} />
     </a>
   );
 }

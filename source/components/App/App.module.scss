@@ -4,7 +4,7 @@
   display: flex;
   flex-grow: 1;
   flex-direction: column;
-  height: 100lvh;
+  height: 100svh;
   --loader-height: 2em;
 
   &.loading {
@@ -40,14 +40,14 @@
   body,
   .root {
     height: auto;
-    min-height: 100lvh;
+    min-height: 100svh;
   }
   .root {
     --inspector-size: auto;
 
     /* The graph pans and zooms in place, so it fills the screen instead of the page scrolling */
     &.fixedHeight {
-      height: 100lvh;
+      height: 100svh;
     }
   }
   .stickyTop {
