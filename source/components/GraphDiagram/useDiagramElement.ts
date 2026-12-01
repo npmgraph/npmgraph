@@ -118,15 +118,12 @@ export default function useDiagramElement(
         return;
       }
 
-      const finish = activity.start('Rendering');
-      try {
+      await activity.run('Rendering', async () => {
         const svgMarkup = await composeSvgMarkup(graph, sizing !== undefined);
         if (!signal.aborted) {
           setDiagramElement(createDiagram(svgMarkup, isModuleVisible));
         }
-      } finally {
-        finish();
-      }
+      });
     },
     [graph, sizing],
   );

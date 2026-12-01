@@ -18,7 +18,12 @@ if (apiKey) {
     enabledReleaseStages: ['production', 'preview'],
     onError(event) {
       // Don't report HttpErrors since they're kind of expected from time to time
-      if (event.originalError instanceof HttpError) {
+      const { originalError } = event;
+      if (
+        originalError instanceof HttpError ||
+        (originalError instanceof Error &&
+          originalError.cause instanceof HttpError)
+      ) {
         return false;
       }
 
