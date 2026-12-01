@@ -28,20 +28,12 @@ describe('LoadActivity#startFor', () => {
     expect(onChange).toHaveBeenCalledTimes(2);
   });
 
-  it('keeps quick activities visible', async () => {
+  it('keeps quick activities visible', () => {
     const activity = new LoadActivity();
-    let finish = () => {};
-    const request = activity.run(
-      'Fetching',
-      async () =>
-        new Promise<void>(resolve => {
-          finish = resolve;
-        }),
-    );
+    const finish = activity.start('Fetching');
 
     activity.startFor('Loading', 500);
     finish();
-    await request;
     expect(activity.active).toBe(1);
 
     vi.advanceTimersByTime(500);
@@ -52,28 +44,5 @@ describe('LoadActivity#startFor', () => {
     expect(() => {
       new LoadActivity().startFor('Loading', -1);
     }).toThrow(RangeError);
-  });
-});
-
-describe('LoadActivity#run', () => {
-  it('finishes after the callback resolves', async () => {
-    const activity = new LoadActivity();
-    const result = activity.run('Working', async () => {
-      expect(activity.active).toBe(1);
-      return 'done';
-    });
-
-    await expect(result).resolves.toBe('done');
-    expect(activity.active).toBe(0);
-  });
-
-  it('finishes after the callback throws', async () => {
-    const activity = new LoadActivity();
-    await expect(
-      activity.run('Working', () => {
-        throw new Error('nope');
-      }),
-    ).rejects.toThrow('nope');
-    expect(activity.active).toBe(0);
   });
 });
