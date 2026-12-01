@@ -7,14 +7,14 @@
   > span {
     display: inline-block;
     margin-right: 0.5em;
-    border-radius: 1em;
+    border-radius: var(--radius-full);
     background-color: var(--bg2);
     width: 4em;
     > span {
       display: block;
       transition: 0.15s;
       margin-left: 0;
-      border-radius: 1em;
+      border-radius: var(--radius-full);
       background-color: var(--bg1);
       width: 3em;
       text-align: center;
