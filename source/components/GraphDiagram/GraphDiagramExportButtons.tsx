@@ -2,17 +2,19 @@ import copy from 'copy-text-to-clipboard';
 import CopyIcon from 'octicons-plain-react/Copy';
 import DownloadIcon from 'octicons-plain-react/Download';
 import MarkdownIcon from 'octicons-plain-react/Markdown';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { $optional } from 'select-dom';
 import { useQuery } from '../../hooks/useQuery.ts';
 import PngIcon from '../../images/icons/png.svg?react';
-import { flash, flashError } from '../../lib/flash.ts';
+import { cn } from '../../lib/dom.ts';
 import { useGlobalState } from '../../lib/GlobalStore.ts';
 import { composeMermaid } from '../../lib/graph-util.ts';
 import { Button, ButtonGroup } from '../Button.tsx';
 import * as graphStyles from './GraphDiagram.module.scss';
+import * as styles from './GraphDiagramExportButtons.module.css';
 
 type DownloadExtension = 'svg' | 'png';
+type Feedback = { message: string; isError?: boolean };
 
 function getDiagramElement() {
   return $optional<SVGSVGElement>(`.${graphStyles.graphDiagram}`);
@@ -22,6 +24,20 @@ export default function GraphDiagramExportButtons() {
   const [graph] = useGlobalState('graph');
   const [query] = useQuery();
   const [isCopying, setIsCopying] = useState(false);
+  const [feedback, setFeedback] = useState<Feedback>();
+
+  useEffect(() => {
+    if (!feedback) {
+      return;
+    }
+
+    const timeout = setTimeout(() => {
+      setFeedback(undefined);
+    }, 3000);
+    return () => {
+      clearTimeout(timeout);
+    };
+  }, [feedback]);
 
   return (
     <>
@@ -35,45 +51,54 @@ export default function GraphDiagramExportButtons() {
           <DownloadIcon />
         </Button>
       </ButtonGroup>
-      <ButtonGroup square>
-        {isCopying ? (
-          <>
-            <Button
-              title="Copy graph as PNG"
-              onClick={() => {
-                setIsCopying(false);
-                void copyPng();
-              }}
-            >
-              <PngIcon />
-            </Button>
-            <Button
-              title="Copy graph as Mermaid in Markdown"
-              onClick={() => {
-                setIsCopying(false);
-                if (
-                  copy(`\`\`\`mermaid\n${composeMermaid({ graph })}\n\`\`\``)
-                ) {
-                  flash('Copied graph as text');
-                } else {
-                  flashError('Could not copy graph');
-                }
-              }}
-            >
-              <MarkdownIcon />
-            </Button>
-          </>
-        ) : (
-          <Button
-            title="Copy graph"
-            onClick={() => {
-              setIsCopying(true);
-            }}
+      <div className={styles.copy}>
+        {feedback && (
+          <div
+            role="status"
+            className={cn(styles.feedback, feedback.isError && styles.error)}
           >
-            <CopyIcon />
-          </Button>
+            {feedback.message}
+          </div>
         )}
-      </ButtonGroup>
+        <ButtonGroup square>
+          {isCopying ? (
+            <>
+              <Button
+                title="Copy graph as PNG"
+                onClick={() => {
+                  setIsCopying(false);
+                  setFeedback(undefined);
+                  void copyPng().then(setFeedback);
+                }}
+              >
+                <PngIcon />
+              </Button>
+              <Button
+                title="Copy graph as Mermaid in Markdown"
+                onClick={() => {
+                  setIsCopying(false);
+                  setFeedback(
+                    copy(`\`\`\`mermaid\n${composeMermaid({ graph })}\n\`\`\``)
+                      ? { message: 'Copied graph as text' }
+                      : { message: 'Could not copy graph', isError: true },
+                  );
+                }}
+              >
+                <MarkdownIcon />
+              </Button>
+            </>
+          ) : (
+            <Button
+              title="Copy graph"
+              onClick={() => {
+                setIsCopying(true);
+              }}
+            >
+              <CopyIcon />
+            </Button>
+          )}
+        </ButtonGroup>
+      </div>
     </>
   );
 }
@@ -150,18 +175,18 @@ async function rasterize(
   }
 }
 
-async function copyPng() {
+async function copyPng(): Promise<Feedback> {
   try {
     // write() (below) needs to be called synchronously so Safari still sees the
     // click's user activation.  Hence, we don't await here but, rather, pass a
     // promise to ClipboardItem, below
     const { blob, isCapped } = renderPng();
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-    flash(
-      isCapped
+    return {
+      message: isCapped
         ? 'Graph image copied to clipboard (scaled down to 8 megapixels)'
         : 'Graph image copied to clipboard',
-    );
+    };
   } catch (error) {
     if (
       error instanceof DOMException &&
@@ -169,14 +194,15 @@ async function copyPng() {
       !document.hasFocus()
     ) {
       // User switched away from the page; not an app error
-      flashError(
-        'Unable to copy image. Keep this window focused and try again.',
-      );
-      return;
+      return {
+        message:
+          'Unable to copy image. Keep this window focused and try again.',
+        isError: true,
+      };
     }
 
     reportError(error);
-    flashError('Unable to copy image to clipboard');
+    return { message: 'Unable to copy image to clipboard', isError: true };
   }
 }
 

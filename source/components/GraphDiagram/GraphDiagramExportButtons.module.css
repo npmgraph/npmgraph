@@ -1,0 +1,22 @@
+.copy {
+  position: relative;
+}
+
+/* Above the buttons, which sit in the bottom corner */
+.feedback {
+  position: absolute;
+  inset: auto auto calc(100% + 8px) 0;
+  border: solid 1px var(--bg1);
+  border-radius: var(--rad-sm);
+  background: var(--bg0);
+  padding: 4px 8px;
+  width: max-content;
+  max-width: min(20em, calc(100vw - 2em));
+  white-space: pre-wrap;
+}
+
+.error {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--text-on-accent);
+}
