@@ -35,7 +35,7 @@
     display: inline-grid;
     place-items: center;
     border: 1px solid currentcolor;
-    border-radius: var(--rad);
+    border-radius: var(--radius);
     padding-bottom: 0.1em; /* Optically center the slash */
     width: 1.4em;
     height: 1.2em;
@@ -52,7 +52,7 @@
 /* In the app header */
 .header {
   border-color: color-mix(in srgb, var(--tabs-text) 30%, transparent);
-  border-radius: var(--rad-full);
+  border-radius: var(--radius-full);
   background: color-mix(in srgb, var(--tabs-text) 15%, transparent);
   padding: 0.25em 0.6em;
   max-width: 400px;

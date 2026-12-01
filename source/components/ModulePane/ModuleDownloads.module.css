@@ -24,7 +24,7 @@
   transition:
     background-color 0.2s,
     opacity 0.2s;
-  border-radius: 1px;
+  border-radius: var(--radius);
   background-color: var(--bg1);
   width: 3px;
 

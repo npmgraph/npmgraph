@@ -14,7 +14,7 @@
 
   [data-gravatar] {
     flex: none;
-    border-radius: var(--rad);
+    border-radius: var(--radius);
   }
 
   > button {

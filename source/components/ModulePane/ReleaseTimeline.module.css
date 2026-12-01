@@ -2,7 +2,7 @@
 .root {
   cursor: default;
   border: solid 1px var(--grey50);
-  border-radius: var(--rad);
+  border-radius: var(--radius);
   background-color: var(--root-color);
 
   width: 100%;

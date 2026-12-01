@@ -11,7 +11,7 @@
 }
 
 .chips .chip {
-  border-radius: var(--rad-full);
+  border-radius: var(--radius-full);
   padding: 0.2em 0.8em;
   color: var(--text);
 }
