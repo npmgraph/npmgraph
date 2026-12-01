@@ -165,19 +165,15 @@ export async function getModule(
       module = await promise;
     } catch (error) {
       // Same message for every failure, with the key the user entered (not the rewritten URL)
-      let failure = error as Error;
       if (error instanceof Error) {
         if (error.cause instanceof HttpError) {
-          failure = new Error(
-            `Failed to get ${moduleKey} (HTTP ${error.cause.code})`,
-            { cause: error },
-          );
+          error.message = `Failed to get ${moduleKey} (code = ${error.cause.code})`;
         } else if (isHttpModule(moduleKey)) {
-          failure = new Error(`Failed to get ${moduleKey}`, { cause: error });
+          error.message = `Failed to get ${moduleKey}`;
         }
       }
 
-      module = Module.stub(moduleKey, failure);
+      module = Module.stub(moduleKey, error as Error);
     }
 
     cacheEntry.module = module;
