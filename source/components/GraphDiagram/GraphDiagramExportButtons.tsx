@@ -2,19 +2,21 @@ import copy from 'copy-text-to-clipboard';
 import CopyIcon from 'octicons-plain-react/Copy';
 import DownloadIcon from 'octicons-plain-react/Download';
 import MarkdownIcon from 'octicons-plain-react/Markdown';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { $optional } from 'select-dom';
 import { useQuery } from '../../hooks/useQuery.ts';
 import PngIcon from '../../images/icons/png.svg?react';
-import { cn } from '../../lib/dom.ts';
 import { useGlobalState } from '../../lib/GlobalStore.ts';
 import { composeMermaid } from '../../lib/graph-util.ts';
 import { Button, ButtonGroup } from '../Button.tsx';
+import {
+  ButtonFeedback,
+  useFeedback,
+  type Feedback,
+} from '../ui/ButtonFeedback.tsx';
 import * as graphStyles from './GraphDiagram.module.scss';
-import * as styles from './GraphDiagramExportButtons.module.css';
 
 type DownloadExtension = 'svg' | 'png';
-type Feedback = { message: string; isError?: boolean };
 
 function getDiagramElement() {
   return $optional<SVGSVGElement>(`.${graphStyles.graphDiagram}`);
@@ -24,20 +26,7 @@ export default function GraphDiagramExportButtons() {
   const [graph] = useGlobalState('graph');
   const [query] = useQuery();
   const [isCopying, setIsCopying] = useState(false);
-  const [feedback, setFeedback] = useState<Feedback>();
-
-  useEffect(() => {
-    if (!feedback) {
-      return;
-    }
-
-    const timeout = setTimeout(() => {
-      setFeedback(undefined);
-    }, 3000);
-    return () => {
-      clearTimeout(timeout);
-    };
-  }, [feedback]);
+  const [feedback, setFeedback] = useFeedback();
 
   return (
     <>
@@ -51,15 +40,7 @@ export default function GraphDiagramExportButtons() {
           <DownloadIcon />
         </Button>
       </ButtonGroup>
-      <div className={styles.copy}>
-        {feedback && (
-          <div
-            role="status"
-            className={cn(styles.feedback, feedback.isError && styles.error)}
-          >
-            {feedback.message}
-          </div>
-        )}
+      <ButtonFeedback feedback={feedback}>
         <ButtonGroup square>
           {isCopying ? (
             <>
@@ -98,7 +79,7 @@ export default function GraphDiagramExportButtons() {
             </Button>
           )}
         </ButtonGroup>
-      </div>
+      </ButtonFeedback>
     </>
   );
 }
