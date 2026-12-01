@@ -167,7 +167,7 @@ export async function getModule(
       // Same message for every failure, with the key the user entered (not the rewritten URL)
       if (error instanceof Error) {
         if (error.cause instanceof HttpError) {
-          error.message = `Failed to get ${moduleKey} (code = ${error.cause.code})`;
+          error.message = `Failed to get ${moduleKey} (HTTP ${error.cause.code})`;
         } else if (isHttpModule(moduleKey)) {
           error.message = `Failed to get ${moduleKey}`;
         }
