@@ -4,8 +4,8 @@ import * as styles from './ButtonFeedback.module.css';
 
 export type Feedback = { message: string; isError?: boolean };
 
-// Feedback that clears itself after a few seconds. `run` shows the callback's
-// result, or `failure` if it throws
+// Feedback that clears itself after a few seconds. `run` shows the message the
+// callback returns, or the error it throws (or `failure`, if given)
 export function useFeedback() {
   const [feedback, setFeedback] = useState<Feedback>();
 
@@ -24,14 +24,14 @@ export function useFeedback() {
 
   // Called synchronously, so the callback still runs within a click's user activation
   const run = useCallback(
-    async (
-      callback: () => Feedback | Promise<Feedback>,
-      failure = 'Something went wrong',
-    ) => {
+    async (callback: () => string | Promise<string>, failure?: string) => {
       setFeedback(undefined);
       try {
-        setFeedback(await callback());
+        setFeedback({ message: await callback() });
       } catch (error) {
+        const message =
+          failure ?? (error instanceof Error ? error.message : String(error));
+
         // Browsers refuse clipboard access to windows that lost focus; not an app error
         if (
           error instanceof DOMException &&
@@ -39,14 +39,14 @@ export function useFeedback() {
           !document.hasFocus()
         ) {
           setFeedback({
-            message: `${failure}. Keep this window focused and try again.`,
+            message: `${message}. Keep this window focused and try again.`,
             isError: true,
           });
           return;
         }
 
         reportError(error);
-        setFeedback({ message: failure, isError: true });
+        setFeedback({ message, isError: true });
       }
     },
     [],

@@ -9,11 +9,7 @@ import PngIcon from '../../images/icons/png.svg?react';
 import { useGlobalState } from '../../lib/GlobalStore.ts';
 import { composeMermaid } from '../../lib/graph-util.ts';
 import { Button, ButtonGroup } from '../Button.tsx';
-import {
-  ButtonFeedback,
-  useFeedback,
-  type Feedback,
-} from '../ui/ButtonFeedback.tsx';
+import { ButtonFeedback, useFeedback } from '../ui/ButtonFeedback.tsx';
 import * as graphStyles from './GraphDiagram.module.scss';
 
 type DownloadExtension = 'svg' | 'png';
@@ -60,11 +56,17 @@ export default function GraphDiagramExportButtons() {
                 title="Copy graph as Mermaid in Markdown"
                 onClick={() => {
                   setIsCopying(false);
-                  void runWithFeedback(() =>
-                    copy(`\`\`\`mermaid\n${composeMermaid({ graph })}\n\`\`\``)
-                      ? { message: 'Copied graph as text' }
-                      : { message: 'Could not copy graph', isError: true },
-                  );
+                  void runWithFeedback(() => {
+                    if (
+                      !copy(
+                        `\`\`\`mermaid\n${composeMermaid({ graph })}\n\`\`\``,
+                      )
+                    ) {
+                      throw new Error('Could not copy graph');
+                    }
+
+                    return 'Copied graph as text';
+                  });
                 }}
               >
                 <MarkdownIcon />
@@ -158,17 +160,15 @@ async function rasterize(
   }
 }
 
-async function copyPng(): Promise<Feedback> {
+async function copyPng() {
   // write() (below) needs to be called synchronously so Safari still sees the
   // click's user activation.  Hence, we don't await here but, rather, pass a
   // promise to ClipboardItem, below
   const { blob, isCapped } = renderPng();
   await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-  return {
-    message: isCapped
-      ? 'Graph image copied to clipboard (scaled down to 8 megapixels)'
-      : 'Graph image copied to clipboard',
-  };
+  return isCapped
+    ? 'Graph image copied to clipboard (scaled down to 8 megapixels)'
+    : 'Graph image copied to clipboard';
 }
 
 function downloadSvg(query: string[]) {
