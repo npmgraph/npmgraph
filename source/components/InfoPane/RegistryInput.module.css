@@ -16,11 +16,12 @@
 }
 
 .status {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.25em;
   color: var(--text-dim);
-
-  svg {
-    vertical-align: text-bottom;
-  }
+  white-space: nowrap;
 }
 
 .online {
