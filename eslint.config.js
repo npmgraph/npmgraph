@@ -117,6 +117,15 @@ export default defineConfig([
         },
       ],
 
+      'byo/no-response-ok': [
+        'error',
+        {
+          selector:
+            'MemberExpression[object.name="response"][property.name="ok"]',
+          message: 'Use fetchOk() from source/lib/fetchOk.ts instead',
+        },
+      ],
+
       'byo/no-template-class-name': [
         'error',
         {
