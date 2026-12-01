@@ -1,13 +1,12 @@
 .container {
   position: relative;
-  margin-block: 1em;
   height: 150px;
 }
 
 .root {
   display: grid;
   position: absolute;
-  place-content: center;
+  place-content: safe center;
   cursor: pointer;
   box-sizing: border-box;
   border: 0;
