@@ -19,6 +19,13 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 
+  /* Clear of the native status bar, which only shows when hovering links */
+  @media (hover: hover) {
+    html:has(a:hover) & {
+      bottom: 28px;
+    }
+  }
+
   @media (aspect-ratio <= 2/3), (width <= 700px) {
     right: 0;
     border-top-right-radius: 0;
