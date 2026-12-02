@@ -29,7 +29,6 @@ import {
   PARAM_SIZING,
   type ColorName,
 } from '../../lib/constants.ts';
-import { cn } from '../../lib/dom.ts';
 import { useGlobalState } from '../../lib/GlobalStore.ts';
 import { gatherSelectionInfo, type GraphState } from '../../lib/graph-util.ts';
 import type Module from '../../lib/Module.ts';
