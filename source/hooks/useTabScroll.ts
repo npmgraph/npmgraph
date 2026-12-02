@@ -21,7 +21,7 @@ export function useTabScroll(
 
     currentRef.current = { tab, key };
     const saved = positions.get(tab);
-    getScroller(isTightScreen)?.scrollTo({
+    getScroller(isTightScreen).scrollTo({
       top: saved?.key === key ? saved.top : 0,
       behavior: 'instant',
     });
@@ -38,13 +38,14 @@ export function useTabScroll(
     const save = () => {
       positions.set(currentRef.current.tab, {
         key: currentRef.current.key,
-        top: scroller?.scrollTop ?? 0,
+        top: scroller.scrollTop,
       });
     };
 
-    target?.addEventListener('scroll', save, { passive: true });
+    target.addEventListener('scroll', save, { passive: true });
     return () => {
-      target?.removeEventListener('scroll', save);
+      target.removeEventListener('scroll', save);
     };
-  }, [isTightScreen, isEnabled]);
+    // `tab` reruns it once the inspector exists, e.g. when leaving `tab=none`
+  }, [tab, isTightScreen, isEnabled]);
 }

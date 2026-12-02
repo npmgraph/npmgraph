@@ -1,12 +1,15 @@
 import { useEffect, useRef } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useActivity } from '../../hooks/useActivity.ts';
 import useExternalInput from '../../hooks/useExternalInput.ts';
 import { useIsTightScreen } from '../../hooks/useIsTightScreen.ts';
 import { useQuery } from '../../hooks/useQuery.ts';
 import useReportOnly from '../../hooks/useReportOnly.ts';
+import { useTab } from '../../hooks/useTab.ts';
 import { cn } from '../../lib/dom.ts';
 import { useGlobalState } from '../../lib/GlobalStore.ts';
 import AppHeader from '../AppHeader.tsx';
+import ErrorFallback from '../ErrorFallback.tsx';
 import Flash from '../Flash/Flash.tsx';
 import GraphDiagram from '../GraphDiagram/GraphDiagram.tsx';
 import ErrorsBox from '../InfoPane/ErrorsBox.tsx';
@@ -23,6 +26,7 @@ export default function App() {
   const isTightScreen = useIsTightScreen();
   const [isGraphVisible, setGraphVisible] = useGlobalState('isGraphVisible');
   const [isReportOnly] = useReportOnly();
+  const [tab] = useTab();
   useExternalInput();
 
   // On mobile, show the graph when the query changes. The initial query is
@@ -75,7 +79,9 @@ export default function App() {
           <div className={styles.graph} hidden={isGraphHidden}>
             <GraphDiagram />
           </div>
-          <Inspector />
+          <ErrorBoundary FallbackComponent={ErrorFallback} resetKeys={[tab]}>
+            <Inspector />
+          </ErrorBoundary>
         </main>
         <PreviewWidget />
       </div>

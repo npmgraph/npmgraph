@@ -69,7 +69,7 @@ export default function Tabs({ className }: HTMLProps<HTMLInputElement>) {
                     if (isSelected && id !== GRAPH) {
                       // Also store the tab, in case it was only the default
                       selectTab(id);
-                      getScroller(isTightScreen)?.scrollTo({
+                      getScroller(isTightScreen).scrollTo({
                         top: 0,
                         behavior: matchMedia('(prefers-reduced-motion)').matches
                           ? 'instant'
