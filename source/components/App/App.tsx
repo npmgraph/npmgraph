@@ -6,6 +6,7 @@ import { useQuery } from '../../hooks/useQuery.ts';
 import useReportOnly from '../../hooks/useReportOnly.ts';
 import { cn } from '../../lib/dom.ts';
 import { useGlobalState } from '../../lib/GlobalStore.ts';
+import { isTouchscreen } from '../../lib/touchscreen.ts';
 import AppHeader from '../AppHeader.tsx';
 import Flash from '../Flash/Flash.tsx';
 import GraphDiagram from '../GraphDiagram/GraphDiagram.tsx';
@@ -61,7 +62,9 @@ export default function App() {
         className={cn(styles.root, {
           [styles.loading]: activity.total > 0,
           [styles.fixedHeight]:
-            isTightScreen && isGraphVisible && !isReportOnly,
+            isTightScreen && isGraphVisible && !isReportOnly && !isTouchscreen,
+          [styles.graphScrolls]:
+            isTightScreen && isGraphVisible && !isReportOnly && isTouchscreen,
         })}
       >
         <div className={styles.stickyTop}>

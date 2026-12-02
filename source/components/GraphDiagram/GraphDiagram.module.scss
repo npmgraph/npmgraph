@@ -31,6 +31,19 @@
   min-width: 0;
   overflow: auto;
   touch-action: pan-x pan-y;
+
+  /* The page scrolls instead, so the browser's UI can collapse */
+  &.page {
+    overflow: visible;
+  }
+}
+
+/* Measures what's visible of the graph, which is the screen below the sticky header */
+.nativeFrame {
+  position: fixed;
+  visibility: hidden;
+  inset-inline: 0;
+  pointer-events: none;
 }
 
 /* As big as the scaled graph, which it centers when it's smaller than the viewport */

@@ -19,6 +19,7 @@ import useAsyncEffect from '../../hooks/useAsyncEffect.ts';
 import useCollapse from '../../hooks/useCollapse.ts';
 import useGraphSelection from '../../hooks/useGraphSelection.ts';
 import useHashParam from '../../hooks/useHashParam.ts';
+import { useIsTightScreen } from '../../hooks/useIsTightScreen.ts';
 import useOnEsc from '../../hooks/useOnEsc.ts';
 import usePrevious from '../../hooks/usePrevious.ts';
 import { useQuery } from '../../hooks/useQuery.ts';
@@ -33,6 +34,7 @@ import {
   queryModuleCache,
   QueryType,
 } from '../../lib/ModuleCache.ts';
+import { isTouchscreen } from '../../lib/touchscreen.ts';
 import { getColorizer, isSimpleColorizer } from '../colorizers/index.ts';
 import type { SimpleColorizer } from '../colorizers/types.ts';
 import * as styles from './GraphDiagram.module.scss';
@@ -52,7 +54,6 @@ import {
   type Viewport,
 } from './viewport-util.ts';
 
-const isTouchscreen = globalThis.matchMedia('(pointer: coarse)').matches;
 const MAX_SCALE = 4;
 const idSeen = new Set<unknown>();
 
@@ -78,6 +79,7 @@ function GraphDiagramInner() {
   const [query] = useQuery();
   const [collapse] = useCollapse();
   const [colorize] = useHashParam(PARAM_COLORIZE);
+  const isTightScreen = useIsTightScreen();
 
   const handleGraphClick = useGraphClick();
 
@@ -161,7 +163,7 @@ function GraphDiagramInner() {
     return () => {
       observer.disconnect();
     };
-  }, [transformRef]);
+  }, [transformRef, isTightScreen]);
 
   const selectedModules = useMemo(
     () =>
@@ -271,6 +273,7 @@ function GraphDiagramInner() {
       {isTouchscreen ? (
         <NativeViewport
           ref={nativeRef}
+          isPage={isTightScreen}
           minScale={minScale}
           maxScale={MAX_SCALE}
           onScaleChange={setScale}
