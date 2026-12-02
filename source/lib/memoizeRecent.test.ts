@@ -48,4 +48,15 @@ describe('memoizeRecent', () => {
     expect(() => memoized('a')).toThrow('Failed');
     expect(memoized('a')).toBe('ok');
   });
+
+  it('does not remember rejections', async () => {
+    const fn = vi
+      .fn<(key: string) => Promise<string>>()
+      .mockRejectedValueOnce(new Error('Failed'))
+      .mockResolvedValueOnce('ok');
+    const memoized = memoizeRecent(fn);
+
+    await expect(memoized('a')).rejects.toThrow('Failed');
+    await expect(memoized('a')).resolves.toBe('ok');
+  });
 });

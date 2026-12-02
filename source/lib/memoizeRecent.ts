@@ -21,6 +21,20 @@ export default function memoizeRecent<
 
     const result = fn(...args);
     cache.set(key, result);
+
+    // Like thrown errors, rejections aren't remembered
+    if (result instanceof Promise) {
+      void (async () => {
+        try {
+          await result;
+        } catch {
+          if (cache.get(key) === result) {
+            cache.delete(key);
+          }
+        }
+      })();
+    }
+
     if (cache.size > limit) {
       cache.delete(cache.keys().next().value!);
     }
