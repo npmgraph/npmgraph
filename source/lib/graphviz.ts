@@ -29,7 +29,6 @@ worker.addEventListener('error', event => {
   pending.clear();
 });
 
-// Workers have a small stack in Safari and big graphs overflow it, the main thread has more
 let mainThreadGraphviz: Promise<Graphviz> | undefined;
 async function loadMainThreadGraphviz() {
   const { Graphviz } = await import('@hpcc-js/wasm-graphviz');
@@ -52,13 +51,18 @@ async function layoutInWorker(dot: string) {
 
 // Layout is slow, so remember the latest ones (e.g. when going back to the Graph tab)
 export const layout = memoizeRecent(async (dot: string) => {
+  // On iOS Safari the first layout can fail, but the next one works. The main thread is the last resort
   try {
     return await layoutInWorker(dot);
   } catch (error) {
-    console.warn(
-      'Layout failed in the worker, retrying on the main thread',
-      error,
-    );
-    return layoutOnMainThread(dot);
+    console.warn('Layout failed in the worker, retrying', error);
   }
+
+  try {
+    return await layoutInWorker(dot);
+  } catch (error) {
+    console.warn('Layout failed again, retrying on the main thread', error);
+  }
+
+  return layoutOnMainThread(dot);
 });
