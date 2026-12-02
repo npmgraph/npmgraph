@@ -24,8 +24,12 @@ import useOnEsc from '../../hooks/useOnEsc.ts';
 import usePrevious from '../../hooks/usePrevious.ts';
 import { useQuery } from '../../hooks/useQuery.ts';
 import NotFoundCat from '../../images/not-found.svg?react';
-import { COLORS, PARAM_COLORIZE, type ColorName } from '../../lib/constants.ts';
-import { cn } from '../../lib/dom.ts';
+import {
+  COLORS,
+  PARAM_COLORIZE,
+  PARAM_SIZING,
+  type ColorName,
+} from '../../lib/constants.ts';
 import { useGlobalState } from '../../lib/GlobalStore.ts';
 import { gatherSelectionInfo, type GraphState } from '../../lib/graph-util.ts';
 import type Module from '../../lib/Module.ts';
@@ -36,6 +40,7 @@ import {
 } from '../../lib/ModuleCache.ts';
 import { getColorizer, isSimpleColorizer } from '../colorizers/index.ts';
 import type { SimpleColorizer } from '../colorizers/types.ts';
+import ErrorFallback from '../ErrorFallback.tsx';
 import * as styles from './GraphDiagram.module.scss';
 import GraphDiagramExportButtons from './GraphDiagramExportButtons.tsx';
 import {
@@ -57,13 +62,13 @@ const MAX_SCALE = 4;
 const idSeen = new Set<unknown>();
 
 export default function GraphDiagram() {
+  const [query] = useQuery();
+  const [sizing] = useHashParam(PARAM_SIZING);
+
   return (
     <ErrorBoundary
-      fallback={
-        <div className={cn(styles.status, styles.failed)}>
-          Layout failed to load
-        </div>
-      }
+      resetKeys={[query, sizing]}
+      FallbackComponent={ErrorFallback}
     >
       <Suspense fallback={<div className={styles.status}>Loading…</div>}>
         <GraphDiagramInner />

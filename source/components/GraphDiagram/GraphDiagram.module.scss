@@ -114,10 +114,6 @@
   flex: 1;
   place-items: center;
   color: var(--text-dim);
-
-  &.failed {
-    color: var(--stroke-red);
-  }
 }
 
 .notFound {
