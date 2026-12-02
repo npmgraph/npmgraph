@@ -127,6 +127,8 @@
 
 html {
   background: var(--bg-root);
+  /* No zooming the page, the graph handles its own pinch gesture */
+  touch-action: pan-x pan-y;
   font-size: 10pt;
   font-family:
     system-ui,
