@@ -1,44 +1,32 @@
-/** Remember the results of the most recent calls, using the first argument as the key. Meant for slow, pure functions like the graph layout. */
+import pMemoize from 'p-memoize';
+
+/** Remember the results of the most recent calls, using the first argument as the key. Meant for slow, pure async functions like the graph layout. Rejections are not remembered. */
 export default function memoizeRecent<
   Args extends [string, ...unknown[]],
   Result,
->(fn: (...args: Args) => Result, limit = 5) {
+>(fn: (...args: Args) => Promise<Result>, limit = 5) {
   if (limit < 1) {
     throw new RangeError('limit must be at least 1');
   }
 
-  const cache = new Map<string, Result>();
+  const cache = new Map<string, Awaited<Result>>();
 
-  return (...args: Args): Result => {
-    const [key] = args;
-    if (cache.has(key)) {
-      // Insert it again so the least recently used key is always the first one
-      const cached = cache.get(key) as Result;
-      cache.delete(key);
-      cache.set(key, cached);
-      return cached;
-    }
-
-    const result = fn(...args);
-    cache.set(key, result);
-
-    // Like thrown errors, rejections aren't remembered
-    if (result instanceof Promise) {
-      void (async () => {
-        try {
-          await result;
-        } catch {
-          if (cache.get(key) === result) {
-            cache.delete(key);
-          }
+  return pMemoize(fn, {
+    cache: {
+      has: key => cache.has(key),
+      get(key) {
+        // Insert it again so the least recently used key is always the first one
+        const value = cache.get(key)!;
+        cache.delete(key);
+        cache.set(key, value);
+        return value;
+      },
+      set(key, value) {
+        cache.set(key, value);
+        if (cache.size > limit) {
+          cache.delete(cache.keys().next().value!);
         }
-      })();
-    }
-
-    if (cache.size > limit) {
-      cache.delete(cache.keys().next().value!);
-    }
-
-    return result;
-  };
+      },
+    },
+  });
 }
