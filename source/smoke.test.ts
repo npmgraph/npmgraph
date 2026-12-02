@@ -31,7 +31,6 @@ const searchValue = () => $('input#search-field', doc()).value;
 
 const tab = (name: string) => app().getByRole('tab', { name, exact: true });
 
-// Switch is a checkbox with role="switch"
 const toggle = (label: string) =>
   app().getByRole('switch', { name: label, exact: true });
 
