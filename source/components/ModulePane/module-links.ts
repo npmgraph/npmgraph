@@ -12,10 +12,10 @@ type LinkMetadata = {
 
 // Sample package for previewing and validating link templates
 export const PREVIEW_METADATA: LinkMetadata = {
-  name: '@eslint/css',
-  version: '2.0.1',
-  repository: 'https://github.com/eslint/css',
-  homepage: 'https://github.com/eslint/css#readme',
+  name: 'eslint',
+  version: '10.16.0',
+  repository: 'https://github.com/eslint/eslint',
+  homepage: 'https://eslint.org',
 };
 
 function parseLine(
