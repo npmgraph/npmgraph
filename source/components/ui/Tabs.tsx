@@ -1,10 +1,10 @@
 import type { HTMLProps } from 'react';
+import { showGraph, useIsGraphVisible } from '../../hooks/useGraphVisible.ts';
 import { useIsTightScreen } from '../../hooks/useIsTightScreen.ts';
 import useReportOnly from '../../hooks/useReportOnly.ts';
 import { useTab } from '../../hooks/useTab.ts';
 import { PaneType, type PaneTypes } from '../../lib/constants.ts';
 import { cn, getScroller } from '../../lib/dom.ts';
-import { useGlobalState } from '../../lib/GlobalStore.ts';
 import { InspectorCloseButton } from './InspectorCloseButton.tsx';
 import * as styles from './Tabs.module.scss';
 import * as utilities from './utilities.module.css';
@@ -13,7 +13,7 @@ const GRAPH = 'graph';
 
 export default function Tabs({ className }: HTMLProps<HTMLInputElement>) {
   const [tab, selectTab] = useTab();
-  const [isGraphVisible, setGraphVisible] = useGlobalState('isGraphVisible');
+  const isGraphVisible = useIsGraphVisible();
   const isTightScreen = useIsTightScreen();
   const [isReportOnly, , leaveReportOnly] = useReportOnly();
   const isInspectorOpen = isReportOnly || tab !== PaneType.NONE;
@@ -81,11 +81,7 @@ export default function Tabs({ className }: HTMLProps<HTMLInputElement>) {
 
                     const show = () => {
                       if (id === GRAPH) {
-                        if (tab === PaneType.NONE) {
-                          selectTab(null);
-                        }
-
-                        setGraphVisible(true);
+                        showGraph();
                         return;
                       }
 

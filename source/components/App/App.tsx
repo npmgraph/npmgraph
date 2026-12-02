@@ -2,12 +2,14 @@ import { useEffect, useRef } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useActivity } from '../../hooks/useActivity.ts';
 import useExternalInput from '../../hooks/useExternalInput.ts';
+import { showGraph, useIsGraphVisible } from '../../hooks/useGraphVisible.ts';
+import useHashParam from '../../hooks/useHashParam.ts';
 import { useIsTightScreen } from '../../hooks/useIsTightScreen.ts';
 import { useQuery } from '../../hooks/useQuery.ts';
 import useReportOnly from '../../hooks/useReportOnly.ts';
 import { useTab } from '../../hooks/useTab.ts';
+import { PARAM_TAB } from '../../lib/constants.ts';
 import { cn } from '../../lib/dom.ts';
-import { useGlobalState } from '../../lib/GlobalStore.ts';
 import AppHeader from '../AppHeader.tsx';
 import ErrorFallback from '../ErrorFallback.tsx';
 import Flash from '../Flash/Flash.tsx';
@@ -24,25 +26,31 @@ export default function App() {
   const activity = useActivity();
   const [query] = useQuery();
   const isTightScreen = useIsTightScreen();
-  const [isGraphVisible, setGraphVisible] = useGlobalState('isGraphVisible');
+  const isGraphVisible = useIsGraphVisible();
+  const [tabParameter] = useHashParam(PARAM_TAB);
   const [isReportOnly] = useReportOnly();
   const [tab] = useTab();
   useExternalInput();
 
-  // On mobile, show the graph when the query changes. The initial query is
-  // handled by the initial state, which respects deep links to a tab.
+  // On mobile, show the graph when the query changes, and when a query opens
+  // without a tab. Deep links to a tab show that tab instead.
   const queryKey = query.join(',');
-  const previousQueryKeyRef = useRef(queryKey);
+  const previousQueryKeyRef = useRef<string>(undefined);
   useEffect(() => {
     if (previousQueryKeyRef.current === queryKey) {
       return;
     }
 
+    const isInitial = previousQueryKeyRef.current === undefined;
     previousQueryKeyRef.current = queryKey;
-    if (isTightScreen && queryKey !== '') {
-      setGraphVisible(true);
+    if (
+      isTightScreen &&
+      queryKey !== '' &&
+      (!isInitial || tabParameter === undefined)
+    ) {
+      showGraph();
     }
-  }, [queryKey, isTightScreen, setGraphVisible]);
+  }, [queryKey, isTightScreen, tabParameter]);
 
   if (query.length === 0) {
     return (

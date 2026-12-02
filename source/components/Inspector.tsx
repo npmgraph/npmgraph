@@ -1,5 +1,6 @@
 import { lazy, Suspense, useDeferredValue, type HTMLProps } from 'react';
 import useGraphSelection from '../hooks/useGraphSelection.ts';
+import { useIsGraphVisible } from '../hooks/useGraphVisible.ts';
 import { useIsTightScreen } from '../hooks/useIsTightScreen.ts';
 import { useQuery } from '../hooks/useQuery.ts';
 import useReportOnly from '../hooks/useReportOnly.ts';
@@ -7,7 +8,6 @@ import { useTab } from '../hooks/useTab.ts';
 import { useTabScroll } from '../hooks/useTabScroll.ts';
 import { PaneType } from '../lib/constants.ts';
 import { cn } from '../lib/dom.ts';
-import { useGlobalState } from '../lib/GlobalStore.ts';
 import ErrorsBox from './InfoPane/ErrorsBox.tsx';
 import InfoPane from './InfoPane/InfoPane.tsx';
 import * as styles from './Inspector.module.scss';
@@ -35,7 +35,7 @@ function getScrollKey(tab: string, content: string, selection: string) {
 export default function Inspector(props: HTMLProps<HTMLDivElement>) {
   const { className, ...restProps } = props;
   const [tab] = useTab();
-  const [isGraphVisible] = useGlobalState('isGraphVisible');
+  const isGraphVisible = useIsGraphVisible();
   const isTightScreen = useIsTightScreen();
   // The tab updates synchronously, so defer it to keep showing the previous one while the next suspends
   const deferredTab = useDeferredValue(tab);

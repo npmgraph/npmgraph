@@ -1,7 +1,7 @@
 import { PaneType } from '../lib/constants.ts';
-import { useGlobalState } from '../lib/GlobalStore.ts';
 import { queryModuleCache, type QueryTypeValue } from '../lib/ModuleCache.ts';
 import useGraphSelection from './useGraphSelection.ts';
+import { showGraph, useIsGraphVisible } from './useGraphVisible.ts';
 import { useIsTightScreen } from './useIsTightScreen.ts';
 import useReportOnly from './useReportOnly.ts';
 import { useTab } from './useTab.ts';
@@ -14,7 +14,7 @@ export function useSelect({ inspect = false } = {}) {
   const [, selectTab] = useTab();
   const [isReportOnly, , leaveReportOnly] = useReportOnly();
   const isTightScreen = useIsTightScreen();
-  const [isGraphVisible, setGraphVisible] = useGlobalState('isGraphVisible');
+  const isGraphVisible = useIsGraphVisible();
   const isGraphShown = !isReportOnly && (!isTightScreen || isGraphVisible);
 
   return (type: QueryTypeValue, value: string) => {
@@ -35,7 +35,7 @@ export function useSelect({ inspect = false } = {}) {
       if (target === 'module') {
         selectTab(PaneType.MODULE);
       } else if (target === 'graph') {
-        setGraphVisible(true);
+        showGraph();
       }
     };
 
