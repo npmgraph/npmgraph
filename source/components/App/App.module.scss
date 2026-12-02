@@ -45,11 +45,6 @@
   .root {
     --inspector-size: auto;
 
-    /* The graph pans and zooms in place, so it fills the screen instead of the page scrolling */
-    &.fixedHeight {
-      height: 100svh;
-    }
-
     /* The page scrolls the graph, which can be wider than the screen: the page grows with it so that the sticky header can stay in place */
     &.graphScrolls {
       min-width: var(--graph-width, 0);

@@ -24,18 +24,12 @@
   }
 }
 
-/* Scrolls natively, only the pinch gesture is handled by NativeViewport */
+/* The page scrolls, only the pinch gesture is handled by NativeViewport */
 .nativeViewport {
   display: flex;
   flex: 1;
   min-width: 0;
-  overflow: auto;
   touch-action: pan-x pan-y;
-
-  /* The page scrolls instead, so the browser's UI can collapse */
-  &.page {
-    overflow: visible;
-  }
 }
 
 /* Measures what's visible of the graph, which is the screen below the sticky header */

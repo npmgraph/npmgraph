@@ -34,7 +34,6 @@ import {
   queryModuleCache,
   QueryType,
 } from '../../lib/ModuleCache.ts';
-import { isTouchscreen } from '../../lib/touchscreen.ts';
 import { getColorizer, isSimpleColorizer } from '../colorizers/index.ts';
 import type { SimpleColorizer } from '../colorizers/types.ts';
 import * as styles from './GraphDiagram.module.scss';
@@ -90,10 +89,10 @@ function GraphDiagramInner() {
     query.length > 0 &&
     query.every(key => graph.failedEntryModules.has(key));
 
-  // Touch screens scroll natively and only pinch to zoom, the rest use the library
+  // Tight screens scroll the page natively and only pinch to zoom, the rest use the library
   const libraryRef = useRef<ReactZoomPanPinchContentRef>(null);
   const nativeRef = useRef<Viewport>(null);
-  const transformRef = isTouchscreen ? nativeRef : libraryRef;
+  const transformRef = isTightScreen ? nativeRef : libraryRef;
   const [minScale, setMinScale] = useState(0.05);
   const [scale, setScale] = useState(1);
   // Position of the graph when the pointer went down, to tell a click from a drag.
@@ -253,7 +252,7 @@ function GraphDiagramInner() {
         </div>
       ) : (
         <div className={styles.graphControls}>
-          {isTouchscreen ? (
+          {isTightScreen ? (
             <ZoomButtons
               fitScale={minScale}
               scale={scale}
@@ -270,10 +269,9 @@ function GraphDiagramInner() {
           <GraphDiagramExportButtons />
         </div>
       )}
-      {isTouchscreen ? (
+      {isTightScreen ? (
         <NativeViewport
           ref={nativeRef}
-          isPage={isTightScreen}
           minScale={minScale}
           maxScale={MAX_SCALE}
           onScaleChange={setScale}
@@ -291,7 +289,7 @@ function GraphDiagramInner() {
     </div>
   );
 
-  return isTouchscreen ? (
+  return isTightScreen ? (
     root
   ) : (
     <TransformWrapper

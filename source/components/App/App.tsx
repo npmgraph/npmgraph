@@ -4,9 +4,9 @@ import useExternalInput from '../../hooks/useExternalInput.ts';
 import { useIsTightScreen } from '../../hooks/useIsTightScreen.ts';
 import { useQuery } from '../../hooks/useQuery.ts';
 import useReportOnly from '../../hooks/useReportOnly.ts';
+import { useTabScroll } from '../../hooks/useTabScroll.ts';
 import { cn } from '../../lib/dom.ts';
 import { useGlobalState } from '../../lib/GlobalStore.ts';
-import { isTouchscreen } from '../../lib/touchscreen.ts';
 import AppHeader from '../AppHeader.tsx';
 import Flash from '../Flash/Flash.tsx';
 import GraphDiagram from '../GraphDiagram/GraphDiagram.tsx';
@@ -25,6 +25,14 @@ export default function App() {
   const [isGraphVisible, setGraphVisible] = useGlobalState('isGraphVisible');
   const [isReportOnly] = useReportOnly();
   useExternalInput();
+
+  // On mobile the graph is a tab too, which shares the page's scroll with the others
+  useTabScroll(
+    'graph',
+    query.join(','),
+    isTightScreen,
+    isTightScreen && isGraphVisible && !isReportOnly && query.length > 0,
+  );
 
   // On mobile, show the graph when the query changes. The initial query is
   // handled by the initial state, which respects deep links to a tab.
@@ -61,10 +69,8 @@ export default function App() {
       <div
         className={cn(styles.root, {
           [styles.loading]: activity.total > 0,
-          [styles.fixedHeight]:
-            isTightScreen && isGraphVisible && !isReportOnly && !isTouchscreen,
           [styles.graphScrolls]:
-            isTightScreen && isGraphVisible && !isReportOnly && isTouchscreen,
+            isTightScreen && isGraphVisible && !isReportOnly,
         })}
       >
         <div className={styles.stickyTop}>
