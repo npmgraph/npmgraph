@@ -14,11 +14,15 @@ export default function useAsyncEffect(
 
   useEffect(() => {
     const controller = new AbortController();
-    effect(controller.signal).catch((error: unknown) => {
-      if (!controller.signal.aborted) {
-        showBoundary(error);
+    void (async () => {
+      try {
+        await effect(controller.signal);
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          showBoundary(error);
+        }
       }
-    });
+    })();
 
     return () => {
       controller.abort();
