@@ -46,5 +46,6 @@ export function useTabScroll(
     return () => {
       target?.removeEventListener('scroll', save);
     };
-  }, [isTightScreen, isEnabled]);
+    // `tab` reruns it once the inspector exists, e.g. when leaving `tab=none`
+  }, [tab, isTightScreen, isEnabled]);
 }
