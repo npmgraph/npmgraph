@@ -1,7 +1,9 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { ErrorBoundary } from 'react-error-boundary';
 import { $ } from 'select-dom';
 import App from '../components/App/App.tsx';
+import ErrorFallback from '../components/ErrorFallback.tsx';
 import { setActivityForApp } from '../hooks/useActivity.ts';
 import { DiagramTitle } from './DiagramTitle.tsx';
 import { setActivityForRequestCache } from './fetchJson.ts';
@@ -55,7 +57,9 @@ function init() {
   const appElement = $('body');
   createRoot(appElement).render(
     <StrictMode>
-      <App />
+      <ErrorBoundary FallbackComponent={ErrorFallback}>
+        <App />
+      </ErrorBoundary>
     </StrictMode>,
   );
 

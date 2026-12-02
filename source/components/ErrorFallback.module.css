@@ -1,0 +1,27 @@
+.root {
+  display: grid;
+  flex-grow: 1;
+  align-content: center;
+  justify-items: start;
+  gap: 1em;
+  padding: 2em;
+
+  h2,
+  pre {
+    margin: 0;
+  }
+
+  pre {
+    max-width: 100%;
+    overflow: auto;
+    white-space: pre-wrap;
+  }
+
+  button {
+    border: 0;
+    border-radius: var(--rad-sm);
+    background: var(--accent);
+    padding: 0.5em 1em;
+    color: var(--text-on-accent);
+  }
+}
