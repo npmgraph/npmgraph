@@ -5,7 +5,6 @@ import { useActivity } from '../../hooks/useActivity.ts';
 import useAsyncEffect from '../../hooks/useAsyncEffect.ts';
 import useHashParam from '../../hooks/useHashParam.ts';
 import { PARAM_SIZING } from '../../lib/constants.ts';
-import { flashError } from '../../lib/flash.ts';
 import { useGlobalState } from '../../lib/GlobalStore.ts';
 import { composeDOT, type GraphState } from '../../lib/graph-util.ts';
 import { layout } from '../../lib/graphviz.ts';
@@ -55,15 +54,7 @@ function decorateGraphNodes(
 
 // Compose the SVG markup of the graph
 async function composeSvgMarkup(graph: GraphState, hasSizing: boolean) {
-  const dotDoc = composeDOT({ graph, sizing: hasSizing });
-
-  try {
-    return await layout(dotDoc);
-  } catch (error) {
-    console.error(error);
-    flashError('Error while rendering graph');
-    return '<svg />';
-  }
+  return layout(composeDOT({ graph, sizing: hasSizing }));
 }
 
 // Create the diagram element from the SVG markup
