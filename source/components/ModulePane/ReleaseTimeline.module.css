@@ -1,8 +1,7 @@
-/* eslint-disable local/no-magic-colors -- The release palette is defined here */
 .root {
   cursor: default;
   border: solid 1px var(--grey50);
-  border-radius: var(--rad-sm);
+  border-radius: var(--radius);
   background-color: var(--root-color);
 
   width: 100%;
@@ -53,19 +52,19 @@
 
   /* 0.x.0 releases: minors, but big enough to fit a label */
   .preV1 text {
-    fill: white;
+    fill: var(--text-on-accent);
   }
 
   /* A purple → amber ramp, with prereleases outlined in pink */
   .layerMinor {
-    fill: oklch(0.52 0.2 305);
+    fill: var(--release-minor);
   }
   .layerPatch {
-    fill: oklch(0.84 0.16 85);
+    fill: var(--release-patch);
   }
   .layerPrerelease {
     fill: none;
-    stroke: oklch(0.68 0.2 10);
+    stroke: var(--release-prerelease);
     stroke-width: 0.08em;
   }
   .legend text {

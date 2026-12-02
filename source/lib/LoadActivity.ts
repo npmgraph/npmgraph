@@ -24,7 +24,7 @@ export default class LoadActivity {
     }
   }
 
-  start(title: string): () => void {
+  #start(title: string): () => void {
     if (title) {
       this.title = title;
     }
@@ -56,6 +56,16 @@ export default class LoadActivity {
       throw new RangeError('duration must not be negative');
     }
 
-    setTimeout(this.start(title), duration);
+    setTimeout(this.#start(title), duration);
+  }
+
+  /** Shows activity while `callback` runs */
+  async run<T>(title: string, callback: () => T | Promise<T>): Promise<T> {
+    const finish = this.#start(title);
+    try {
+      return await callback();
+    } finally {
+      finish();
+    }
   }
 }

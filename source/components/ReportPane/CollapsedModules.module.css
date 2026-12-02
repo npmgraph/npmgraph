@@ -16,7 +16,7 @@
   align-items: center;
   cursor: pointer;
   border: 0;
-  border-radius: 0.25rem;
+  border-radius: var(--radius);
   background: transparent;
   padding: 0;
   width: 1.75rem;

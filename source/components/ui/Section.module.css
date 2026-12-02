@@ -6,6 +6,7 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
+    cursor: default;
     margin-inline: calc(-1 * var(--pane-spacing-inline));
     border-top: solid 1px var(--border);
     padding: 1em var(--pane-spacing-inline);

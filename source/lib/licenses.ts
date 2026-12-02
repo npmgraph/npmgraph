@@ -1,4 +1,4 @@
-import HttpError from './HttpError.ts';
+import fetchOk from './fetchOk.ts';
 
 export const SPDX_URL =
   'https://raw.githubusercontent.com/spdx/license-list-data/main/json/licenses.json';
@@ -26,11 +26,7 @@ async function fetchSPDXLicenses(): Promise<Map<string, SPDXLicense>> {
     releaseDate: string;
   };
 
-  const response = await fetch(SPDX_URL);
-  if (!response.ok) {
-    throw new HttpError(response.status);
-  }
-
+  const response = await fetchOk(SPDX_URL);
   const data: SPDXLicenseList = await response.json();
   return new Map(
     data.licenses.map(license => [license.licenseId.toLowerCase(), license]),

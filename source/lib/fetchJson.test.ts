@@ -30,6 +30,19 @@ describe('fetchJson', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps HTTP errors as the cause', async () => {
+    const url = 'https://example.test/missing';
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('', { status: 404 })),
+    );
+
+    await expect(fetchJson(url)).rejects.toMatchObject({
+      message: `Failed to get ${url}`,
+      cause: { code: 404 },
+    });
+  });
+
   it('wraps timeouts', async () => {
     const url = 'https://example.test/timeout';
     const timeout = new DOMException('Timed out', 'TimeoutError');

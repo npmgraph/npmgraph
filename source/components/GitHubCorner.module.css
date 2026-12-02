@@ -1,10 +1,32 @@
-.root svg {
+.root {
   position: absolute;
-  top: 0;
-  right: 0;
-  fill: var(--accent);
-  border: 0;
-  color: var(--text-on-accent);
+  inset: 0 0 auto;
+  height: 80px;
+  /* The mirrored corner extends past the viewport when there's no notch */
+  overflow: clip;
+  pointer-events: none;
+
+  svg {
+    position: absolute;
+    top: 0;
+    right: env(safe-area-inset-right);
+    fill: var(--accent);
+    border: 0;
+    pointer-events: auto;
+    color: var(--text-on-accent);
+  }
+
+  /* Mirrors the corner, forming a V in the notch's area */
+  &::after {
+    position: absolute;
+    top: 0;
+    right: calc(env(safe-area-inset-right) - 80px);
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+    background: var(--accent);
+    width: 80px;
+    height: 80px;
+    content: '';
+  }
 }
 .root :global(.arm) {
   transform-origin: 130px 106px;

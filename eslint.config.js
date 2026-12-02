@@ -117,6 +117,15 @@ export default defineConfig([
         },
       ],
 
+      'byo/no-response-ok': [
+        'error',
+        {
+          selector:
+            'MemberExpression[object.name="response"][property.name="ok"]',
+          message: 'Use fetchOk() from source/lib/fetchOk.ts instead',
+        },
+      ],
+
       'byo/no-template-class-name': [
         'error',
         {
@@ -145,12 +154,21 @@ export default defineConfig([
   },
   {
     files: ['**/*.css', '**/*.scss'],
-    plugins: { css, local },
+    plugins: { byo, css, local },
     language: 'css/css',
     languageOptions: { tolerant: true },
     rules: {
       'local/no-unnecessary-scss': 'error',
       'local/no-magic-colors': 'error',
+      'byo/no-custom-radius': [
+        'error',
+        {
+          selector:
+            'Declaration[property=/^border(-(top|bottom)-(left|right)|-(start|end)-(start|end))?-radius$/] :matches(Dimension, Percentage)',
+          message:
+            'Use var(--radius) or var(--radius-full) from source/index.scss instead of a custom border radius',
+        },
+      ],
     },
   },
   {

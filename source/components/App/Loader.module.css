@@ -7,7 +7,7 @@
   z-index: 99;
   box-sizing: border-box;
   box-shadow: 0 0 6px var(--bg-root);
-  border-top-right-radius: 0.5em;
+  border-top-right-radius: var(--radius);
   background: var(--bg-root);
   padding: 0 0.75em env(safe-area-inset-bottom);
   max-width: 100%;

@@ -6,10 +6,10 @@ import { useState } from 'react';
 import { $optional } from 'select-dom';
 import { useQuery } from '../../hooks/useQuery.ts';
 import PngIcon from '../../images/icons/png.svg?react';
-import { flash, flashError } from '../../lib/flash.ts';
 import { useGlobalState } from '../../lib/GlobalStore.ts';
 import { composeMermaid } from '../../lib/graph-util.ts';
 import { Button, ButtonGroup } from '../Button.tsx';
+import { ButtonFeedback, useFeedback } from '../ui/ButtonFeedback.tsx';
 import * as graphStyles from './GraphDiagram.module.scss';
 
 type DownloadExtension = 'svg' | 'png';
@@ -22,6 +22,7 @@ export default function GraphDiagramExportButtons() {
   const [graph] = useGlobalState('graph');
   const [query] = useQuery();
   const [isCopying, setIsCopying] = useState(false);
+  const [feedback, runWithFeedback] = useFeedback();
 
   return (
     <>
@@ -35,45 +36,51 @@ export default function GraphDiagramExportButtons() {
           <DownloadIcon />
         </Button>
       </ButtonGroup>
-      <ButtonGroup square>
-        {isCopying ? (
-          <>
+      <ButtonFeedback feedback={feedback}>
+        <ButtonGroup square>
+          {isCopying ? (
+            <>
+              <Button
+                title="Copy graph as PNG"
+                onClick={() => {
+                  setIsCopying(false);
+                  void runWithFeedback(copyPng);
+                }}
+              >
+                <PngIcon />
+              </Button>
+              <Button
+                title="Copy graph as Mermaid in Markdown"
+                onClick={() => {
+                  setIsCopying(false);
+                  void runWithFeedback(() => {
+                    if (
+                      copy(
+                        `\`\`\`mermaid\n${composeMermaid({ graph })}\n\`\`\``,
+                      )
+                    ) {
+                      return 'Copied graph as text';
+                    }
+
+                    throw new Error('Could not copy graph');
+                  });
+                }}
+              >
+                <MarkdownIcon />
+              </Button>
+            </>
+          ) : (
             <Button
-              title="Copy graph as PNG"
+              title="Copy graph"
               onClick={() => {
-                setIsCopying(false);
-                void copyPng();
+                setIsCopying(true);
               }}
             >
-              <PngIcon />
+              <CopyIcon />
             </Button>
-            <Button
-              title="Copy graph as Mermaid in Markdown"
-              onClick={() => {
-                setIsCopying(false);
-                if (
-                  copy(`\`\`\`mermaid\n${composeMermaid({ graph })}\n\`\`\``)
-                ) {
-                  flash('Copied graph as text');
-                } else {
-                  flashError('Could not copy graph');
-                }
-              }}
-            >
-              <MarkdownIcon />
-            </Button>
-          </>
-        ) : (
-          <Button
-            title="Copy graph"
-            onClick={() => {
-              setIsCopying(true);
-            }}
-          >
-            <CopyIcon />
-          </Button>
-        )}
-      </ButtonGroup>
+          )}
+        </ButtonGroup>
+      </ButtonFeedback>
     </>
   );
 }
@@ -157,11 +164,9 @@ async function copyPng() {
     // promise to ClipboardItem, below
     const { blob, isCapped } = renderPng();
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-    flash(
-      isCapped
-        ? 'Graph image copied to clipboard (scaled down to 8 megapixels)'
-        : 'Graph image copied to clipboard',
-    );
+    return isCapped
+      ? 'Graph image copied to clipboard (scaled down to 8 megapixels)'
+      : 'Graph image copied to clipboard';
   } catch (error) {
     if (
       error instanceof DOMException &&
@@ -169,14 +174,14 @@ async function copyPng() {
       !document.hasFocus()
     ) {
       // User switched away from the page; not an app error
-      flashError(
+      throw new Error(
         'Unable to copy image. Keep this window focused and try again.',
+        { cause: error },
       );
-      return;
     }
 
     reportError(error);
-    flashError('Unable to copy image to clipboard');
+    throw new Error('Unable to copy image to clipboard', { cause: error });
   }
 }
 
