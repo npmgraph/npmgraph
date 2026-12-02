@@ -1,3 +1,4 @@
+import type { Graphviz } from '@hpcc-js/wasm-graphviz';
 import memoizeRecent from './memoizeRecent.ts';
 
 type Response = { id: number; svg: string } | { id: number; error: string };
@@ -28,11 +29,36 @@ worker.addEventListener('error', event => {
   pending.clear();
 });
 
-// Layout is slow, so remember the latest ones (e.g. when going back to the Graph tab)
-export const layout = memoizeRecent(async (dot: string) => {
+// Workers have a small stack in Safari and big graphs overflow it, the main thread has more
+let mainThreadGraphviz: Promise<Graphviz> | undefined;
+async function loadMainThreadGraphviz() {
+  const { Graphviz } = await import('@hpcc-js/wasm-graphviz');
+  return Graphviz.load();
+}
+
+async function layoutOnMainThread(dot: string) {
+  mainThreadGraphviz ??= loadMainThreadGraphviz();
+  const graphviz = await mainThreadGraphviz;
+  return graphviz.dot(dot, 'svg');
+}
+
+async function layoutInWorker(dot: string) {
   const id = lastId++;
   const request = Promise.withResolvers<string>();
   pending.set(id, request);
   worker.postMessage({ id, dot });
   return request.promise;
+}
+
+// Layout is slow, so remember the latest ones (e.g. when going back to the Graph tab)
+export const layout = memoizeRecent(async (dot: string) => {
+  try {
+    return await layoutInWorker(dot);
+  } catch (error) {
+    console.warn(
+      'Layout failed in the worker, retrying on the main thread',
+      error,
+    );
+    return layoutOnMainThread(dot);
+  }
 });
