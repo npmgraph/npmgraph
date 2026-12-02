@@ -26,7 +26,7 @@ function parseLine(
     repository = '',
     homepage = '',
     fromRegistry = true,
-  }: LinkMetadata,
+  }: LinkMetadata = PREVIEW_METADATA,
 ) {
   const [label = '', ...urlParts] = line.split(',');
 
@@ -66,7 +66,7 @@ export function getCustomModuleLinksError(input: string) {
   return input
     .split('\n')
     .filter(line => line.trim())
-    .every(line => parseLine(line, PREVIEW_METADATA))
+    .every(line => parseLine(line))
     ? ''
     : CUSTOM_LINKS_ERROR;
 }
