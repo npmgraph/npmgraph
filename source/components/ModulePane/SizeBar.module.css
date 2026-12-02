@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.4em;
-  border-radius: var(--rad-lg);
+  border-radius: var(--radius);
   /* A tint, the plain accent wouldn't leave the text readable */
   background: linear-gradient(
     to right,

@@ -7,7 +7,7 @@
   position: absolute;
   inset: auto auto calc(100% + 8px) 0;
   border: solid 1px var(--bg1);
-  border-radius: var(--rad-sm);
+  border-radius: var(--radius);
   background: var(--bg0);
   padding: 4px 8px;
   width: max-content;

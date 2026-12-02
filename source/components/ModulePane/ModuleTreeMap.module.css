@@ -10,7 +10,7 @@
   cursor: pointer;
   box-sizing: border-box;
   border: 0;
-  border-radius: var(--rad-sm);
+  border-radius: var(--radius);
   padding: 0;
   overflow: hidden;
   color: inherit;
