@@ -96,7 +96,7 @@ function GraphDiagramInner() {
   // Effect: Fetch modules
   useLoadGraph(isModuleVisible);
 
-  const diagramElement = useDiagramElement(isModuleVisible);
+  const { diagramElement, error } = useDiagramElement(isModuleVisible);
 
   // Put the diagram in the DOM
   const graphRef = useCallback(
@@ -253,6 +253,11 @@ function GraphDiagramInner() {
           <div className={styles.graphControls}>
             <GraphDiagramZoomButtons fitScale={minScale} />
             <GraphDiagramExportButtons />
+          </div>
+        )}
+        {error && (
+          <div className={styles.renderError} role="alert">
+            Error while rendering the graph: {error.message}
           </div>
         )}
         <TransformComponent
