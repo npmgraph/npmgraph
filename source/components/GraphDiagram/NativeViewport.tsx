@@ -142,7 +142,7 @@ export default function NativeViewport({
   }, [onScaleChange]);
 
   usePinch(
-    ({ memo, offset, origin, last, event }) => {
+    ({ first, last, memo, offset, origin, event }) => {
       // Native scrolling would fight with the zoom
       if (event.cancelable) {
         event.preventDefault();
@@ -151,29 +151,63 @@ export default function NativeViewport({
       const [scale] = offset;
       const [x, y] = origin;
       const content = contentRef.current!;
-      const box = content.getBoundingClientRect();
+      const root = document.documentElement;
 
-      // The point of the graph between the fingers, which has to stay there
-      const anchor: [number, number] = memo ?? [
-        (x - box.left) / scaleRef.current,
-        (y - box.top) / scaleRef.current,
-      ];
+      // Where a pinch started
+      type PinchStart = {
+        isTouch: boolean;
+        // The point of the graph between the fingers
+        anchorX: number;
+        anchorY: number;
+        // The position of the graph in the page
+        left: number;
+        top: number;
+      };
 
-      scaleRef.current = scale;
-      scaleContent(sizerRef.current!, content, scale);
+      let start: PinchStart = memo;
+      if (first) {
+        // Not cancelable if the page was already scrolling
+        const isTouch = event.type.startsWith('touch');
+        if (isTouch) {
+          root.style.overflow = 'hidden';
+        }
 
-      const { left, top } = content.getBoundingClientRect();
-      window.scrollBy({
-        left: left + anchor[0] * scale - x,
-        top: top + anchor[1] * scale - y,
-        behavior: 'instant',
-      });
+        // The point of the graph between the fingers has to stay there
+        const box = content.getBoundingClientRect();
+        start = {
+          isTouch,
+          anchorX: (x - box.left) / scaleRef.current,
+          anchorY: (y - box.top) / scaleRef.current,
+          left: box.left + window.scrollX,
+          top: box.top + window.scrollY,
+        };
+      }
+
+      // While touching, only the transform changes. The page is resized and scrolled at the end.
+      const translateX =
+        x - start.anchorX * scale - (start.left - window.scrollX);
+      const translateY =
+        y - start.anchorY * scale - (start.top - window.scrollY);
+      content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
 
       if (last) {
+        if (start.isTouch) {
+          root.style.removeProperty('overflow');
+        }
+
+        scaleRef.current = scale;
+        scaleContent(sizerRef.current!, content, scale);
+
+        const { left, top } = content.getBoundingClientRect();
+        window.scrollBy({
+          left: left + start.anchorX * scale - x,
+          top: top + start.anchorY * scale - y,
+          behavior: 'instant',
+        });
         onScaleChange(scale);
       }
 
-      return anchor;
+      return start;
     },
     {
       target: wrapperRef,
