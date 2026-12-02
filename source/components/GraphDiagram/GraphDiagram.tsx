@@ -60,8 +60,11 @@ export default function GraphDiagram() {
       resetKeys={[query, sizing]}
       fallbackRender={({ error }) => (
         <div className={cn(styles.status, styles.failed)} role="alert">
-          Error while rendering the graph:{' '}
-          {error instanceof Error ? error.message : String(error)}
+          <div>
+            Error while rendering the graph:
+            <br />
+            {error instanceof Error ? error.message : String(error)}
+          </div>
         </div>
       )}
     >

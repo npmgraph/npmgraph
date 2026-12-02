@@ -85,7 +85,9 @@
   color: var(--text-dim);
 
   &.failed {
+    padding: 24px;
     color: var(--stroke-red);
+    text-align: center;
   }
 }
 
