@@ -4,8 +4,10 @@
   display: flex;
   flex-shrink: 1;
   flex-direction: column;
+  box-sizing: border-box;
   box-shadow: inset 3px 2px 6px var(--bg0-shadow-color);
   background-color: var(--bg0);
+  padding-inline-end: env(safe-area-inset-right);
   width: var(--inspector-size);
   // The only scroll container of the panes
   overflow-x: hidden;
@@ -16,6 +18,7 @@
   @include tight-screen {
     flex-grow: 1;
     box-shadow: none;
+    padding-inline-start: env(safe-area-inset-left);
     overflow: clip;
   }
 
@@ -25,6 +28,7 @@
 
   &.only {
     flex-grow: 1;
+    padding-inline-start: env(safe-area-inset-left);
     width: auto;
   }
 }

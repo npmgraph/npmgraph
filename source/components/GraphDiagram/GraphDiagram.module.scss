@@ -28,10 +28,16 @@
   display: flex;
   position: relative;
   flex: 1;
+  /* The map reaches the screen edges, but its content stays in the safe area */
   padding: 24px;
+  padding-inline-start: calc(24px + env(safe-area-inset-left));
   min-width: 0;
   user-select: none;
   -webkit-user-select: none;
+
+  @include tight-screen {
+    padding-inline-end: calc(24px + env(safe-area-inset-right));
+  }
 
   &.graphvizLoading,
   &.graphvizFailed {
@@ -54,7 +60,7 @@
   transition:
     opacity 0.15s,
     visibility 0.15s;
-  inset: auto auto 1em 1em;
+  inset: auto auto 1em calc(1em + env(safe-area-inset-left));
 
   @include tight-screen {
     position: fixed;
