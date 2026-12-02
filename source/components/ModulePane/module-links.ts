@@ -10,6 +10,14 @@ type LinkMetadata = {
   fromRegistry?: boolean;
 };
 
+// Sample package for previewing and validating link templates
+export const PREVIEW_METADATA: LinkMetadata = {
+  name: '@eslint/css',
+  version: '2.0.1',
+  repository: 'https://github.com/eslint/css',
+  homepage: 'https://github.com/eslint/css#readme',
+};
+
 function parseLine(
   line: string,
   {
@@ -58,14 +66,7 @@ export function getCustomModuleLinksError(input: string) {
   return input
     .split('\n')
     .filter(line => line.trim())
-    .every(line =>
-      parseLine(line, {
-        name: 'package',
-        version: '1.0.0',
-        repository: 'https://example.com/repository',
-        homepage: 'https://example.com/homepage',
-      }),
-    )
+    .every(line => parseLine(line, PREVIEW_METADATA))
     ? ''
     : CUSTOM_LINKS_ERROR;
 }

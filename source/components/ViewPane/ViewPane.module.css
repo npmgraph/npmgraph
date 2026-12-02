@@ -6,6 +6,11 @@
   field-sizing: content;
   font: inherit;
   font-size: 10px;
+
+  /* Touch devices: 16px stops iOS from zooming in on focus */
+  @media (hover: none) {
+    font-size: 16px;
+  }
 }
 
 .customLinksHeader {
@@ -30,5 +35,4 @@
 
 .customLinksPreview {
   flex-wrap: wrap;
-  pointer-events: none;
 }

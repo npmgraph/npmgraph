@@ -12,6 +12,7 @@ import RegistryInput from '../InfoPane/RegistryInput.tsx';
 import {
   getCustomModuleLinksError,
   parseCustomModuleLinks,
+  PREVIEW_METADATA,
 } from '../ModulePane/module-links.ts';
 import ColorizeInput from '../ReportPane/ColorizeInput.tsx';
 import { Pane } from '../ui/Pane.tsx';
@@ -134,16 +135,13 @@ export default function ViewPane(props: HTMLProps<HTMLDivElement>) {
             className={styles.customLinksPreview}
             role="group"
           >
-            {parseCustomModuleLinks(customLinks, {
-              name: 'package',
-              version: '1.0.0',
-              repository: 'https://example.com/repository',
-              homepage: 'https://example.com/homepage',
-            }).map(({ label }) => (
-              <Button key={label} disabled>
-                {label}
-              </Button>
-            ))}
+            {parseCustomModuleLinks(customLinks, PREVIEW_METADATA).map(
+              ({ label, href }) => (
+                <Button key={`${label}:${href}`} target="_blank" href={href}>
+                  {label}
+                </Button>
+              ),
+            )}
           </ButtonGroup>
         </div>
         <p className={styles.customLinksHelp}>
