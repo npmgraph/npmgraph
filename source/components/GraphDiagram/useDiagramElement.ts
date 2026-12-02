@@ -1,6 +1,5 @@
 import { select } from 'd3-selection';
 import { useState } from 'react';
-import { useErrorBoundary } from 'react-error-boundary';
 import { $$optional, $optional } from 'select-dom';
 import { useActivity } from '../../hooks/useActivity.ts';
 import useAsyncEffect from '../../hooks/useAsyncEffect.ts';
@@ -96,7 +95,6 @@ export default function useDiagramElement(
   isModuleVisible: ({ name }: { name: string }) => boolean,
 ) {
   const activity = useActivity();
-  const { showBoundary } = useErrorBoundary();
   const [graph] = useGlobalState('graph');
   const [sizing] = useHashParam(PARAM_SIZING);
   // The previous element stays until the new one is ready
@@ -112,15 +110,9 @@ export default function useDiagramElement(
       }
 
       await activity.run('Rendering', async () => {
-        try {
-          const svgMarkup = await composeSvgMarkup(graph, sizing !== undefined);
-          if (!signal.aborted) {
-            setDiagramElement(createDiagram(svgMarkup, isModuleVisible));
-          }
-        } catch (error) {
-          if (!signal.aborted) {
-            showBoundary(error);
-          }
+        const svgMarkup = await composeSvgMarkup(graph, sizing !== undefined);
+        if (!signal.aborted) {
+          setDiagramElement(createDiagram(svgMarkup, isModuleVisible));
         }
       });
     },

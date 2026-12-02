@@ -1,16 +1,24 @@
 import { useEffect, type DependencyList } from 'react';
+import { useErrorBoundary } from 'react-error-boundary';
 
 /**
 Like `useEffect`, but the callback is async and receives an `AbortSignal`
 that is aborted when the effect is cleaned up (before the next run or on unmount).
+Errors are sent to the nearest error boundary, unless the effect was already cleaned up.
 */
 export default function useAsyncEffect(
   effect: (signal: AbortSignal) => Promise<void>,
   deps: DependencyList,
 ) {
+  const { showBoundary } = useErrorBoundary();
+
   useEffect(() => {
     const controller = new AbortController();
-    void effect(controller.signal);
+    effect(controller.signal).catch((error: unknown) => {
+      if (!controller.signal.aborted) {
+        showBoundary(error);
+      }
+    });
 
     return () => {
       controller.abort();
