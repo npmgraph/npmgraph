@@ -79,7 +79,6 @@ export default function App() {
           <div className={styles.graph} hidden={isGraphHidden}>
             <GraphDiagram />
           </div>
-          {/* A crash here leaves the graph usable; switching tabs retries */}
           <ErrorBoundary FallbackComponent={ErrorFallback} resetKeys={[tab]}>
             <Inspector />
           </ErrorBoundary>

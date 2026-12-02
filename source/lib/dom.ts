@@ -1,8 +1,9 @@
 import { $optional } from 'select-dom';
 
-// The page scrolls on tight screens, the inspector otherwise
+// The page scrolls on tight screens, the inspector otherwise (when it's rendered)
 export function getScroller(isTightScreen: boolean) {
-  return isTightScreen ? document.documentElement : $optional('#inspector');
+  const inspector = isTightScreen ? undefined : $optional('#inspector');
+  return inspector ?? document.documentElement;
 }
 
 export function cn(
