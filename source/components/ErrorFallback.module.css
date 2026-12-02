@@ -5,6 +5,7 @@
   justify-items: start;
   gap: 1em;
   padding: 2em;
+  max-width: 40em;
 
   h2,
   pre {
