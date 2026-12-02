@@ -6,6 +6,9 @@
 }
 
 .input {
+  --inset: 0.2em;
+  --width: 3em;
+  --height: 1.8em;
   position: relative;
   flex-shrink: 0;
   appearance: none;
@@ -14,15 +17,15 @@
   margin: 0;
   border-radius: var(--radius-full);
   background-color: var(--bg2);
-  width: 3em;
-  height: 1.5em;
+  width: var(--width);
+  height: var(--height);
 
   &::before {
     position: absolute;
     transition:
       translate 0.15s,
       background-color 0.15s;
-    inset: 0.125em auto 0.125em 0.125em;
+    inset: var(--inset) auto var(--inset) var(--inset);
     border-radius: var(--radius-full);
     background-color: var(--grey50);
     aspect-ratio: 1;
@@ -33,13 +36,13 @@
     background-color: var(--accent);
 
     &::before {
-      translate: 1.5em;
+      translate: calc(var(--width) - var(--height));
       background-color: var(--text-on-accent);
     }
   }
 
   &:focus-visible {
-    outline: 0.125em solid var(--accent);
-    outline-offset: 0.125em;
+    outline: var(--inset) solid var(--accent);
+    outline-offset: var(--inset);
   }
 }
