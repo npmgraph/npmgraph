@@ -284,7 +284,7 @@ describe('panes', () => {
         'package.json, https://unpkg.com/{+name}@{version}/package.json',
       );
       const previewButtons = $$(
-        '[aria-label="Preview of Module tab link buttons"] button',
+        '[aria-label="Preview of Module tab link buttons"] a',
         doc(),
       );
       expect(previewButtons.map(button => button.textContent)).toEqual([
@@ -293,7 +293,11 @@ describe('panes', () => {
         'website',
         'package.json',
       ]);
-      expect(previewButtons.every(button => button.disabled)).toBe(true);
+      expect(
+        previewButtons.every(
+          link => link.getAttribute('href')?.startsWith('https://') ?? false,
+        ),
+      ).toBe(true);
       await userEvent.fill(
         app().getByRole('textbox', {
           name: 'Custom link providers for Module tab',
@@ -329,10 +333,9 @@ describe('panes', () => {
         customConfig,
       );
       expect(
-        $$(
-          '[aria-label="Preview of Module tab link buttons"] button',
-          doc(),
-        ).map(button => button.textContent),
+        $$('[aria-label="Preview of Module tab link buttons"] a', doc()).map(
+          button => button.textContent,
+        ),
       ).toContain('npmx');
 
       expect(win().localStorage.getItem('npmgraph-module-link-providers')).toBe(
