@@ -40,6 +40,7 @@ import {
 } from '../../lib/ModuleCache.ts';
 import { getColorizer, isSimpleColorizer } from '../colorizers/index.ts';
 import type { SimpleColorizer } from '../colorizers/types.ts';
+import ErrorFallback from '../ErrorFallback.tsx';
 import * as styles from './GraphDiagram.module.scss';
 import GraphDiagramExportButtons from './GraphDiagramExportButtons.tsx';
 import { GraphDiagramZoomButtons } from './GraphDiagramZoomButtons.tsx';
@@ -58,15 +59,7 @@ export default function GraphDiagram() {
   return (
     <ErrorBoundary
       resetKeys={[query, sizing]}
-      fallbackRender={({ error }) => (
-        <div className={cn(styles.status, styles.failed)} role="alert">
-          <div>
-            Error while rendering the graph:
-            <br />
-            {error instanceof Error ? error.message : String(error)}
-          </div>
-        </div>
-      )}
+      FallbackComponent={ErrorFallback}
     >
       <Suspense fallback={<div className={styles.status}>Loading…</div>}>
         <GraphDiagramInner />
