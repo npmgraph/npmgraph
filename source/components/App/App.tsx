@@ -5,6 +5,7 @@ import useExternalInput from '../../hooks/useExternalInput.ts';
 import { showGraph, useIsGraphVisible } from '../../hooks/useGraphVisible.ts';
 import useHashParam from '../../hooks/useHashParam.ts';
 import { useIsTightScreen } from '../../hooks/useIsTightScreen.ts';
+import useLocation, { isInputLocation } from '../../hooks/useLocation.ts';
 import { useQuery } from '../../hooks/useQuery.ts';
 import useReportOnly from '../../hooks/useReportOnly.ts';
 import { useTab } from '../../hooks/useTab.ts';
@@ -28,6 +29,7 @@ export default function App() {
   const isTightScreen = useIsTightScreen();
   const isGraphVisible = useIsGraphVisible();
   const [tabParameter] = useHashParam(PARAM_TAB);
+  const [currentLocation] = useLocation();
   const [isReportOnly] = useReportOnly();
   const [tab] = useTab();
   useExternalInput();
@@ -46,11 +48,14 @@ export default function App() {
     if (
       isTightScreen &&
       queryKey !== '' &&
-      (!isInitial || tabParameter === undefined)
+      !isReportOnly &&
+      (isInitial
+        ? tabParameter === undefined
+        : isInputLocation(currentLocation))
     ) {
       showGraph();
     }
-  }, [queryKey, isTightScreen, tabParameter]);
+  }, [currentLocation, isReportOnly, isTightScreen, queryKey, tabParameter]);
 
   if (query.length === 0) {
     return (

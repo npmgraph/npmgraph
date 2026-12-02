@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { getGlobalState } from '../lib/GlobalStore.ts';
 import LoadActivity from '../lib/LoadActivity.ts';
 import { setActivityForApp } from './useActivity.ts';
-import { patchLocation } from './useLocation.ts';
+import { isInputLocation, patchLocation } from './useLocation.ts';
 
 // The location hook uses these globals as soon as it's imported
 vi.hoisted(() => {
@@ -44,5 +45,13 @@ describe('patchLocation', () => {
 
     patchLocation({ search: '?q=react' }, false);
     expect(activity.active).toBe(0);
+  });
+
+  it('marks locations entered by the user', () => {
+    patchLocation({ search: '?q=input-marker-a' }, false, { isInput: true });
+    expect(isInputLocation(getGlobalState('location'))).toBe(true);
+
+    patchLocation({ search: '?q=input-marker-b' }, false);
+    expect(isInputLocation(getGlobalState('location'))).toBe(false);
   });
 });
