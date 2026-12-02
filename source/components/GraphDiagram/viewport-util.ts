@@ -1,4 +1,21 @@
-import type { ReactZoomPanPinchContentRef } from 'react-zoom-pan-pinch';
+/** The parts of the `react-zoom-pan-pinch` controls that are used, so that they can be provided by other viewports */
+export type Viewport = {
+  instance: {
+    wrapperComponent: HTMLElement | null;
+    contentComponent: HTMLElement | null;
+    state: { scale: number; positionX: number; positionY: number };
+  };
+  setTransform: (
+    x: number,
+    y: number,
+    scale: number,
+    animationTime?: number,
+  ) => Promise<void>;
+  fitToView: (options?: {
+    maxScale?: number;
+    animationTime?: number;
+  }) => Promise<void>;
+};
 
 /**
 The scale at which the whole graph fits the viewport, but never above 1:1.
@@ -23,7 +40,7 @@ export function getFitScale(wrapper: HTMLElement, content: HTMLElement) {
 
 /** Keeps the graph from moving away from the edges of the viewport, like scrolling */
 export function clampPosition(
-  { instance }: ReactZoomPanPinchContentRef,
+  { instance }: Viewport,
   x: number,
   y: number,
   scale: number,
@@ -49,12 +66,12 @@ export function clampPosition(
 
 /** Zoom to the given scale, keeping the center of the viewport where it is */
 export function zoomAroundCenter(
-  controls: ReactZoomPanPinchContentRef,
+  controls: Viewport | null,
   newScale: number,
   animationTime = 200,
 ) {
-  const { wrapperComponent: wrapper, state } = controls.instance;
-  if (!wrapper) {
+  const { wrapperComponent: wrapper, state } = controls?.instance ?? {};
+  if (!controls || !wrapper || !state) {
     return;
   }
 

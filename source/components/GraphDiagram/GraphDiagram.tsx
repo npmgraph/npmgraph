@@ -37,13 +37,23 @@ import { getColorizer, isSimpleColorizer } from '../colorizers/index.ts';
 import type { SimpleColorizer } from '../colorizers/types.ts';
 import * as styles from './GraphDiagram.module.scss';
 import GraphDiagramExportButtons from './GraphDiagramExportButtons.tsx';
-import { GraphDiagramZoomButtons } from './GraphDiagramZoomButtons.tsx';
+import {
+  GraphDiagramZoomButtons,
+  ZoomButtons,
+} from './GraphDiagramZoomButtons.tsx';
+import NativeViewport from './NativeViewport.tsx';
 import useDiagramElement from './useDiagramElement.ts';
 import useGraphClick from './useGraphClick.ts';
 import useLoadGraph from './useLoadGraph.ts';
-import { clampPosition, getFitScale } from './viewport-util.ts';
+import {
+  clampPosition,
+  getFitScale,
+  zoomAroundCenter,
+  type Viewport,
+} from './viewport-util.ts';
 
 const isTouchscreen = globalThis.matchMedia('(pointer: coarse)').matches;
+const MAX_SCALE = 4;
 const idSeen = new Set<unknown>();
 
 export default function GraphDiagram() {
@@ -78,8 +88,12 @@ function GraphDiagramInner() {
     query.length > 0 &&
     query.every(key => graph.failedEntryModules.has(key));
 
-  const transformRef = useRef<ReactZoomPanPinchContentRef>(null);
+  // Touch screens scroll natively and only pinch to zoom, the rest use the library
+  const libraryRef = useRef<ReactZoomPanPinchContentRef>(null);
+  const nativeRef = useRef<Viewport>(null);
+  const transformRef = isTouchscreen ? nativeRef : libraryRef;
   const [minScale, setMinScale] = useState(0.05);
+  const [scale, setScale] = useState(1);
   // Position of the graph when the pointer went down, to tell a click from a drag.
   // The library's panning callbacks aren't used for this because they don't always
   // come in pairs (e.g. trackpad panning never calls onPanningStop).
@@ -147,7 +161,7 @@ function GraphDiagramInner() {
     return () => {
       observer.disconnect();
     };
-  }, []);
+  }, [transformRef]);
 
   const selectedModules = useMemo(
     () =>
@@ -170,7 +184,14 @@ function GraphDiagramInner() {
       // Filtering highlights only the matches, not their dependencies
       shouldIncludeRelated: selectType !== QueryType.Search,
     });
-  }, [diagramElement, graph, selectedModules, previousSelection, selectType]);
+  }, [
+    diagramElement,
+    graph,
+    selectedModules,
+    previousSelection,
+    selectType,
+    transformRef,
+  ]);
 
   // Effect: Colorize nodes
   // A newer run replaces this one, so its late results must not be applied
@@ -188,11 +209,92 @@ function GraphDiagramInner() {
     setGraphSelection(QueryType.Default, '');
   });
 
-  return (
+  const graphElement = <div ref={graphRef} className={styles.graph} />;
+
+  const root = (
+    // eslint-disable-next-line react-doctor/no-static-element-interactions, react-doctor/click-events-have-key-events -- The links inside the nodes are natively focusable and clickable with the keyboard
+    <div
+      className={styles.root}
+      onPointerDown={() => {
+        const { positionX, positionY } =
+          transformRef.current?.instance.state ?? {};
+        pointerDownPositionRef.current =
+          positionX === undefined || positionY === undefined
+            ? undefined
+            : [positionX, positionY];
+      }}
+      onDragStart={event => {
+        // Dragging a node or link would start the browser's drag and drop
+        event.preventDefault();
+      }}
+      onClick={event => {
+        const start = pointerDownPositionRef.current;
+        pointerDownPositionRef.current = undefined;
+        const state = transformRef.current?.instance.state;
+
+        // A drag can end on a node or link, which shouldn't be selected or followed
+        if (
+          start &&
+          state &&
+          Math.hypot(state.positionX - start[0], state.positionY - start[1]) > 5
+        ) {
+          event.preventDefault();
+          return;
+        }
+
+        handleGraphClick(event);
+      }}
+    >
+      {isNotFound ? (
+        <div className={styles.notFound}>
+          <NotFoundCat width={110} role="img" aria-label="Module not found" />
+        </div>
+      ) : (
+        <div className={styles.graphControls}>
+          {isTouchscreen ? (
+            <ZoomButtons
+              fitScale={minScale}
+              scale={scale}
+              onActualSize={() => {
+                zoomAroundCenter(transformRef.current, 1);
+              }}
+              onFit={() => {
+                void transformRef.current?.fitToView({ maxScale: 1 });
+              }}
+            />
+          ) : (
+            <GraphDiagramZoomButtons fitScale={minScale} />
+          )}
+          <GraphDiagramExportButtons />
+        </div>
+      )}
+      {isTouchscreen ? (
+        <NativeViewport
+          ref={nativeRef}
+          minScale={minScale}
+          maxScale={MAX_SCALE}
+          onScaleChange={setScale}
+        >
+          {graphElement}
+        </NativeViewport>
+      ) : (
+        <TransformComponent
+          wrapperClass={styles.viewport}
+          wrapperStyle={{ width: '100%', height: '100%' }}
+        >
+          {graphElement}
+        </TransformComponent>
+      )}
+    </div>
+  );
+
+  return isTouchscreen ? (
+    root
+  ) : (
     <TransformWrapper
-      ref={transformRef}
+      ref={libraryRef}
       minScale={minScale}
-      maxScale={4}
+      maxScale={MAX_SCALE}
       zoomAnimation={{ size: 0 }}
       doubleClick={{ disabled: true }}
       wheel={{
@@ -207,61 +309,10 @@ function GraphDiagramInner() {
       panning={{
         // Without this it becomes a bit difficult to click on the nodes,
         // panning starts if you move by 1px and it prevents the default.
-        // On touch screens nodes cover most of the graph, so they must pan.
-        excluded: isTouchscreen ? [] : ['node'],
+        excluded: ['node'],
       }}
     >
-      {/* eslint-disable-next-line react-doctor/no-static-element-interactions, react-doctor/click-events-have-key-events -- The links inside the nodes are natively focusable and clickable with the keyboard */}
-      <div
-        className={styles.root}
-        onPointerDown={() => {
-          const { positionX, positionY } =
-            transformRef.current?.instance.state ?? {};
-          pointerDownPositionRef.current =
-            positionX === undefined || positionY === undefined
-              ? undefined
-              : [positionX, positionY];
-        }}
-        onDragStart={event => {
-          // Dragging a node or link would start the browser's drag and drop
-          event.preventDefault();
-        }}
-        onClick={event => {
-          const start = pointerDownPositionRef.current;
-          pointerDownPositionRef.current = undefined;
-          const state = transformRef.current?.instance.state;
-
-          // A drag can end on a node or link, which shouldn't be selected or followed
-          if (
-            start &&
-            state &&
-            Math.hypot(state.positionX - start[0], state.positionY - start[1]) >
-              5
-          ) {
-            event.preventDefault();
-            return;
-          }
-
-          handleGraphClick(event);
-        }}
-      >
-        {isNotFound ? (
-          <div className={styles.notFound}>
-            <NotFoundCat width={110} role="img" aria-label="Module not found" />
-          </div>
-        ) : (
-          <div className={styles.graphControls}>
-            <GraphDiagramZoomButtons fitScale={minScale} />
-            <GraphDiagramExportButtons />
-          </div>
-        )}
-        <TransformComponent
-          wrapperClass={styles.viewport}
-          wrapperStyle={{ width: '100%', height: '100%' }}
-        >
-          <div ref={graphRef} className={styles.graph} />
-        </TransformComponent>
-      </div>
+      {root}
     </TransformWrapper>
   );
 }
@@ -287,7 +338,7 @@ function logUpdate(name: string, value: unknown) {
 
 function scrollGraphIntoView(
   element: Element | undefined,
-  transform: ReactZoomPanPinchContentRef | null,
+  transform: Viewport | null,
   animationTime = 0,
 ) {
   const wrapper = transform?.instance.wrapperComponent;
@@ -363,7 +414,7 @@ function updateSelection(
     shouldScrollToSelected = true,
     shouldIncludeRelated = true,
   }: {
-    transform?: ReactZoomPanPinchContentRef | null;
+    transform?: Viewport | null;
     shouldScrollToSelected?: boolean;
     shouldIncludeRelated?: boolean;
   } = {},
