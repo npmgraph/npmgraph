@@ -89,17 +89,6 @@
   }
 }
 
-.renderError {
-  display: grid;
-  position: absolute;
-  place-items: center;
-  z-index: 1;
-  inset: 0;
-  padding: 24px;
-  color: var(--stroke-red);
-  text-align: center;
-}
-
 .notFound {
   display: grid;
   position: absolute;

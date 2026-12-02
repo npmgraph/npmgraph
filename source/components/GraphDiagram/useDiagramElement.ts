@@ -1,5 +1,6 @@
 import { select } from 'd3-selection';
 import { useState } from 'react';
+import { useErrorBoundary } from 'react-error-boundary';
 import { $$optional, $optional } from 'select-dom';
 import { useActivity } from '../../hooks/useActivity.ts';
 import useAsyncEffect from '../../hooks/useAsyncEffect.ts';
@@ -95,11 +96,11 @@ export default function useDiagramElement(
   isModuleVisible: ({ name }: { name: string }) => boolean,
 ) {
   const activity = useActivity();
+  const { showBoundary } = useErrorBoundary();
   const [graph] = useGlobalState('graph');
   const [sizing] = useHashParam(PARAM_SIZING);
   // The previous element stays until the new one is ready
   const [diagramElement, setDiagramElement] = useState<SVGSVGElement>();
-  const [error, setError] = useState<Error>();
 
   // `isModuleVisible` isn't a dep because it changes before the graph that reflects it is loaded.
   useAsyncEffect(
@@ -115,13 +116,10 @@ export default function useDiagramElement(
           const svgMarkup = await composeSvgMarkup(graph, sizing !== undefined);
           if (!signal.aborted) {
             setDiagramElement(createDiagram(svgMarkup, isModuleVisible));
-            setError(undefined);
           }
-        } catch (layoutError) {
-          console.error(layoutError);
+        } catch (error) {
           if (!signal.aborted) {
-            setDiagramElement(undefined);
-            setError(layoutError as Error);
+            showBoundary(error);
           }
         }
       });
@@ -129,5 +127,5 @@ export default function useDiagramElement(
     [graph, sizing],
   );
 
-  return { diagramElement, error };
+  return diagramElement;
 }

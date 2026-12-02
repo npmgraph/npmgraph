@@ -23,7 +23,12 @@ import useOnEsc from '../../hooks/useOnEsc.ts';
 import usePrevious from '../../hooks/usePrevious.ts';
 import { useQuery } from '../../hooks/useQuery.ts';
 import NotFoundCat from '../../images/not-found.svg?react';
-import { COLORS, PARAM_COLORIZE, type ColorName } from '../../lib/constants.ts';
+import {
+  COLORS,
+  PARAM_COLORIZE,
+  PARAM_SIZING,
+  type ColorName,
+} from '../../lib/constants.ts';
 import { cn } from '../../lib/dom.ts';
 import { useGlobalState } from '../../lib/GlobalStore.ts';
 import { gatherSelectionInfo, type GraphState } from '../../lib/graph-util.ts';
@@ -47,13 +52,18 @@ const isTouchscreen = globalThis.matchMedia('(pointer: coarse)').matches;
 const idSeen = new Set<unknown>();
 
 export default function GraphDiagram() {
+  const [query] = useQuery();
+  const [sizing] = useHashParam(PARAM_SIZING);
+
   return (
     <ErrorBoundary
-      fallback={
-        <div className={cn(styles.status, styles.failed)}>
-          Layout failed to load
+      resetKeys={[query, sizing]}
+      fallbackRender={({ error }) => (
+        <div className={cn(styles.status, styles.failed)} role="alert">
+          Error while rendering the graph:{' '}
+          {error instanceof Error ? error.message : String(error)}
         </div>
-      }
+      )}
     >
       <Suspense fallback={<div className={styles.status}>Loading…</div>}>
         <GraphDiagramInner />
@@ -96,7 +106,7 @@ function GraphDiagramInner() {
   // Effect: Fetch modules
   useLoadGraph(isModuleVisible);
 
-  const { diagramElement, error } = useDiagramElement(isModuleVisible);
+  const diagramElement = useDiagramElement(isModuleVisible);
 
   // Put the diagram in the DOM
   const graphRef = useCallback(
@@ -253,11 +263,6 @@ function GraphDiagramInner() {
           <div className={styles.graphControls}>
             <GraphDiagramZoomButtons fitScale={minScale} />
             <GraphDiagramExportButtons />
-          </div>
-        )}
-        {error && (
-          <div className={styles.renderError} role="alert">
-            Error while rendering the graph: {error.message}
           </div>
         )}
         <TransformComponent
