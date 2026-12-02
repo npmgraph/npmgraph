@@ -17,12 +17,4 @@
     overflow: auto;
     white-space: pre-wrap;
   }
-
-  button {
-    border: 0;
-    border-radius: var(--rad-sm);
-    background: var(--accent);
-    padding: 0.5em 1em;
-    color: var(--text-on-accent);
-  }
 }
