@@ -37,39 +37,35 @@ function scaleContent(
 }
 
 // What scrolls the graph: the page on tight screens, otherwise the wrapper
-function getScroller(wrapper: HTMLElement, isTight: boolean) {
+function getGraphScroller(wrapper: HTMLElement, isTight: boolean) {
   return isTight ? document.documentElement : wrapper;
 }
 
 // Dragging with the mouse scrolls the graph, touch and trackpads scroll natively
-function pan(event: PointerEvent<HTMLElement>, isTight: boolean) {
-  if (isTight || event.pointerType !== 'mouse' || event.button !== 0) {
+function pan(event: PointerEvent<HTMLElement>) {
+  if (event.pointerType !== 'mouse' || event.button !== 0) {
     return;
   }
 
   const scroller = event.currentTarget;
   let { clientX, clientY } = event;
-  const controller = new AbortController();
-  const { signal } = controller;
-  const stop = () => {
-    controller.abort();
+  const onMove = (move: globalThis.PointerEvent) => {
+    scroller.scrollBy({
+      left: clientX - move.clientX,
+      top: clientY - move.clientY,
+      behavior: 'instant',
+    });
+    ({ clientX, clientY } = move);
   };
 
+  document.addEventListener('pointermove', onMove);
   document.addEventListener(
-    'pointermove',
-    move => {
-      scroller.scrollBy({
-        left: clientX - move.clientX,
-        top: clientY - move.clientY,
-        behavior: 'instant',
-      });
-      ({ clientX, clientY } = move);
+    'pointerup',
+    () => {
+      document.removeEventListener('pointermove', onMove);
     },
-    { signal },
+    { once: true },
   );
-  for (const type of ['pointerup', 'pointercancel']) {
-    document.addEventListener(type, stop, { signal });
-  }
 }
 
 /**
@@ -140,7 +136,7 @@ export default function NativeViewport({
   useImperativeHandle(ref, () => {
     const sizer = sizerRef.current!;
     const content = contentRef.current!;
-    const scroller = getScroller(wrapperRef.current!, isTight);
+    const scroller = getGraphScroller(wrapperRef.current!, isTight);
     const frame = isTight ? frameRef.current! : scroller;
 
     // Where the corner of the graph is, relative to what's visible
@@ -204,7 +200,7 @@ export default function NativeViewport({
       const [scale] = offset;
       const [x, y] = origin;
       const content = contentRef.current!;
-      const scroller = getScroller(wrapperRef.current!, isTight);
+      const scroller = getGraphScroller(wrapperRef.current!, isTight);
 
       // Where a pinch started
       type PinchStart = {
@@ -276,9 +272,7 @@ export default function NativeViewport({
       ref={wrapperRef}
       className={cn(styles.nativeViewport, { [styles.scrollable]: !isTight })}
       tabIndex={isTight ? undefined : 0}
-      onPointerDown={event => {
-        pan(event, isTight);
-      }}
+      onPointerDown={isTight ? undefined : pan}
     >
       <div ref={frameRef} className={styles.nativeFrame} />
       <div ref={sizerRef} className={styles.nativeSizer}>
