@@ -1,6 +1,5 @@
 import { lazy, Suspense, useDeferredValue, type HTMLProps } from 'react';
 import useGraphSelection from '../hooks/useGraphSelection.ts';
-import { useIsGraphVisible } from '../hooks/useGraphVisible.ts';
 import { useIsTightScreen } from '../hooks/useIsTightScreen.ts';
 import { useQuery } from '../hooks/useQuery.ts';
 import useReportOnly from '../hooks/useReportOnly.ts';
@@ -35,7 +34,6 @@ function getScrollKey(tab: string, content: string, selection: string) {
 export default function Inspector(props: HTMLProps<HTMLDivElement>) {
   const { className, ...restProps } = props;
   const [tab] = useTab();
-  const isGraphVisible = useIsGraphVisible();
   const isTightScreen = useIsTightScreen();
   // The tab updates synchronously, so defer it to keep showing the previous one while the next suspends
   const deferredTab = useDeferredValue(tab);
@@ -45,9 +43,7 @@ export default function Inspector(props: HTMLProps<HTMLDivElement>) {
   const [selectionType, selectionValue] = useGraphSelection();
 
   // The graph is rendered by App, so it doesn't change when switching tabs
-  const isHidden =
-    !isReportOnly &&
-    (tab === PaneType.NONE || (isTightScreen && isGraphVisible));
+  const isHidden = !isReportOnly && tab === PaneType.NONE;
   const shownTab = isReportOnly ? PaneType.REPORT : deferredTab;
 
   useTabScroll(

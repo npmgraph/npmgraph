@@ -1,5 +1,4 @@
 import type { HTMLProps } from 'react';
-import { showGraph, useIsGraphVisible } from '../../hooks/useGraphVisible.ts';
 import { useIsTightScreen } from '../../hooks/useIsTightScreen.ts';
 import useReportOnly from '../../hooks/useReportOnly.ts';
 import { useTab } from '../../hooks/useTab.ts';
@@ -12,14 +11,13 @@ import * as utilities from './utilities.module.css';
 const GRAPH = 'graph';
 
 export default function Tabs({ className }: HTMLProps<HTMLInputElement>) {
-  const [tab, selectTab] = useTab();
-  const isGraphVisible = useIsGraphVisible();
+  const [tab, selectTab, showGraph] = useTab();
   const isTightScreen = useIsTightScreen();
   const [isReportOnly, , leaveReportOnly] = useReportOnly();
   const isInspectorOpen = isReportOnly || tab !== PaneType.NONE;
   // The report-only view doesn't change the selected tab
   const currentTab = isReportOnly ? PaneType.REPORT : tab;
-  const isGraphShown = isTightScreen && isGraphVisible && !isReportOnly;
+  const isGraphShown = isTightScreen && tab === PaneType.NONE && !isReportOnly;
 
   // The graph isn't a tab, it's a view that takes turns with the inspector
   const tabs: Array<{
@@ -41,10 +39,9 @@ export default function Tabs({ className }: HTMLProps<HTMLInputElement>) {
           .filter(item => item.visible !== false)
           .map(({ id, label }) => {
             const isSelected =
-              isInspectorOpen &&
-              (id === GRAPH
+              id === GRAPH
                 ? isGraphShown
-                : !isGraphShown && currentTab === id);
+                : isInspectorOpen && currentTab === id;
 
             return (
               <div

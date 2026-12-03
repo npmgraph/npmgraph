@@ -2,14 +2,12 @@ import { useEffect, useRef } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useActivity } from '../../hooks/useActivity.ts';
 import useExternalInput from '../../hooks/useExternalInput.ts';
-import { showGraph, useIsGraphVisible } from '../../hooks/useGraphVisible.ts';
-import useHashParam from '../../hooks/useHashParam.ts';
 import { useIsTightScreen } from '../../hooks/useIsTightScreen.ts';
 import useLocation, { isInputLocation } from '../../hooks/useLocation.ts';
 import { useQuery } from '../../hooks/useQuery.ts';
 import useReportOnly from '../../hooks/useReportOnly.ts';
 import { useTab } from '../../hooks/useTab.ts';
-import { PARAM_TAB } from '../../lib/constants.ts';
+import { PaneType } from '../../lib/constants.ts';
 import { cn } from '../../lib/dom.ts';
 import AppHeader from '../AppHeader.tsx';
 import ErrorFallback from '../ErrorFallback.tsx';
@@ -27,35 +25,25 @@ export default function App() {
   const activity = useActivity();
   const [query] = useQuery();
   const isTightScreen = useIsTightScreen();
-  const isGraphVisible = useIsGraphVisible();
-  const [tabParameter] = useHashParam(PARAM_TAB);
   const [currentLocation] = useLocation();
   const [isReportOnly] = useReportOnly();
-  const [tab] = useTab();
+  const [tab, , showGraph] = useTab();
+  const isGraphVisible = isTightScreen && tab === PaneType.NONE;
   useExternalInput();
 
-  // On mobile, show the graph when the query changes, and when a query opens
-  // without a tab. Deep links to a tab show that tab instead.
+  // On mobile, show the graph when the user enters a query
   const queryKey = query.join(',');
-  const previousQueryKeyRef = useRef<string>(undefined);
+  const previousQueryKeyRef = useRef(queryKey);
   useEffect(() => {
     if (previousQueryKeyRef.current === queryKey) {
       return;
     }
 
-    const isInitial = previousQueryKeyRef.current === undefined;
     previousQueryKeyRef.current = queryKey;
-    if (
-      isTightScreen &&
-      queryKey !== '' &&
-      !isReportOnly &&
-      (isInitial
-        ? tabParameter === undefined
-        : isInputLocation(currentLocation))
-    ) {
+    if (queryKey !== '' && !isReportOnly && isInputLocation(currentLocation)) {
       showGraph();
     }
-  }, [currentLocation, isReportOnly, isTightScreen, queryKey, tabParameter]);
+  }, [currentLocation, isReportOnly, queryKey, showGraph]);
 
   if (query.length === 0) {
     return (
@@ -77,8 +65,7 @@ export default function App() {
       <div
         className={cn(styles.root, {
           [styles.loading]: activity.total > 0,
-          [styles.fixedHeight]:
-            isTightScreen && isGraphVisible && !isReportOnly,
+          [styles.fixedHeight]: isGraphVisible && !isReportOnly,
         })}
       >
         <div className={styles.stickyTop}>

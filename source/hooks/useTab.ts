@@ -21,7 +21,13 @@ const tabs = new Set<string>([
 // The tab to show until the user picks one
 function useDefaultTab(): PaneTypes {
   const [query] = useQuery();
-  return query.length === 0 ? PaneType.INFO : PaneType.REPORT;
+  const isTightScreen = useIsTightScreen();
+  if (query.length === 0) {
+    return PaneType.INFO;
+  }
+
+  // On tight screens the graph and the inspector take turns, and a query starts with the graph
+  return isTightScreen ? PaneType.NONE : PaneType.REPORT;
 }
 
 // The `tab` hash param stores the user's tab. Without it, the tab follows the default.
@@ -56,5 +62,12 @@ export function useTab() {
     setInfoOpen(nextTab === PaneType.INFO);
   };
 
-  return [tab, selectTab] as const;
+  // Closing the inspector leaves only the graph on tight screens
+  const showGraph = () => {
+    if (isTightScreen) {
+      selectTab(PaneType.NONE);
+    }
+  };
+
+  return [tab, selectTab, showGraph] as const;
 }
