@@ -24,8 +24,8 @@ import * as styles from './ViewPane.module.css';
 
 // Sample package for previewing and validating link templates
 const PREVIEW_METADATA: LinkMetadata = {
-  name: 'eslint',
-  version: '10.16.0',
+  name: '@eslint/js',
+  version: '10.0.1',
   repository: 'https://github.com/eslint/eslint',
   homepage: 'https://eslint.org',
 };
