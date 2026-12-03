@@ -9,12 +9,12 @@ import { cn } from '../../lib/dom.ts';
 import type { DependencyKey } from '../../lib/graph-util.ts';
 import { Button } from '../Button.tsx';
 import RegistryInput from '../InfoPane/RegistryInput.tsx';
-import { ModuleLinkButton } from '../ModulePane/ModuleLinks.tsx';
 import {
   getCustomModuleLinksError,
   parseCustomModuleLinks,
   PREVIEW_METADATA,
 } from '../ModulePane/module-links.ts';
+import { ModuleLinkButton } from '../ModulePane/ModuleLinks.tsx';
 import ColorizeInput from '../ReportPane/ColorizeInput.tsx';
 import { Pane } from '../ui/Pane.tsx';
 import { CollapsibleSection } from '../ui/Section.tsx';

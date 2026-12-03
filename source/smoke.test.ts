@@ -290,7 +290,7 @@ describe('panes', () => {
       expect(previewButtons.map(button => button.textContent)).toEqual([
         'npm',
         'repo',
-        'website',
+        'eslint.org',
         'package.json',
       ]);
       expect(
