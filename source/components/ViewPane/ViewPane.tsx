@@ -18,8 +18,8 @@ import {
 import ColorizeInput from '../ReportPane/ColorizeInput.tsx';
 import { Pane } from '../ui/Pane.tsx';
 import { CollapsibleSection } from '../ui/Section.tsx';
-import { ToolbarSection } from '../ui/Toolbar.tsx';
 import { Toggle } from '../ui/Toggle.tsx';
+import { ToolbarSection } from '../ui/Toolbar.tsx';
 import * as styles from './ViewPane.module.css';
 
 export default function ViewPane(props: HTMLProps<HTMLDivElement>) {
