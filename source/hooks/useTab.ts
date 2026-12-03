@@ -9,7 +9,6 @@ import { useGlobalState } from '../lib/GlobalStore.ts';
 import useHashParam from './useHashParam.ts';
 import { useIsTightScreen } from './useIsTightScreen.ts';
 import { patchHash } from './useLocation.ts';
-import { useQuery } from './useQuery.ts';
 
 const tabs = new Set<string>([
   PaneType.REPORT,
@@ -20,12 +19,7 @@ const tabs = new Set<string>([
 
 // The tab to show until the user picks one
 function useDefaultTab(): PaneTypes {
-  const [query] = useQuery();
   const isTightScreen = useIsTightScreen();
-  if (query.length === 0) {
-    return PaneType.INFO;
-  }
-
   // On tight screens the graph and the inspector take turns, and a query starts with the graph
   return isTightScreen ? PaneType.NONE : PaneType.REPORT;
 }
