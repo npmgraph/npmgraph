@@ -12,7 +12,7 @@ import RegistryInput from '../InfoPane/RegistryInput.tsx';
 import {
   getCustomModuleLinksError,
   parseCustomModuleLinks,
-  PREVIEW_METADATA,
+  type LinkMetadata,
 } from '../ModulePane/module-links.ts';
 import { ModuleLinkButton } from '../ModulePane/ModuleLinks.tsx';
 import ColorizeInput from '../ReportPane/ColorizeInput.tsx';
@@ -21,6 +21,14 @@ import { CollapsibleSection } from '../ui/Section.tsx';
 import { Toggle } from '../ui/Toggle.tsx';
 import { ToolbarSection } from '../ui/Toolbar.tsx';
 import * as styles from './ViewPane.module.css';
+
+// Sample package for previewing and validating link templates
+const PREVIEW_METADATA: LinkMetadata = {
+  name: 'eslint',
+  version: '10.16.0',
+  repository: 'https://github.com/eslint/eslint',
+  homepage: 'https://eslint.org',
+};
 
 export default function ViewPane(props: HTMLProps<HTMLDivElement>) {
   const [customLinks, setCustomLinks] = useCustomModuleLinks();
@@ -32,7 +40,10 @@ export default function ViewPane(props: HTMLProps<HTMLDivElement>) {
   const hasDefaultLinks = customLinks === DEFAULT_CUSTOM_MODULE_LINKS;
   const [depTypes, setDepTypes] = useHashParam(PARAM_DEPENDENCIES);
   const [sizing, setSizing] = useHashParam(PARAM_SIZING);
-  const customLinksError = getCustomModuleLinksError(customLinks);
+  const customLinksError = getCustomModuleLinksError(
+    customLinks,
+    PREVIEW_METADATA,
+  );
 
   useEffect(() => {
     customLinksRef.current?.setCustomValidity(customLinksError);
@@ -124,7 +135,7 @@ export default function ViewPane(props: HTMLProps<HTMLDivElement>) {
           onChange={event => {
             const { currentTarget } = event;
             currentTarget.setCustomValidity(
-              getCustomModuleLinksError(currentTarget.value),
+              getCustomModuleLinksError(currentTarget.value, PREVIEW_METADATA),
             );
             currentTarget.reportValidity();
             setCustomLinks(currentTarget.value);

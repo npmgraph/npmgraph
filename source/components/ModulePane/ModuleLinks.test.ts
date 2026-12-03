@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   getCustomModuleLinksError,
   parseCustomModuleLinks,
+  type LinkMetadata,
 } from './module-links.ts';
+
+const metadata: LinkMetadata = { name: 'package', version: '1.0.0' };
 
 describe('parseCustomModuleLinks', () => {
   it('omits links to the registry for modules not loaded from it', () => {
@@ -113,16 +116,21 @@ describe('parseCustomModuleLinks', () => {
     expect(
       getCustomModuleLinksError(
         'npmx,https://npmx.dev/package/{name}@{version}\nbundlephobia,https://bundlephobia.com/package/{name}@{version}',
+        metadata,
       ),
     ).toBe('');
-    expect(getCustomModuleLinksError('not-csv')).toBeTruthy();
-    expect(getCustomModuleLinksError('extra,columns,are invalid')).toBeTruthy();
-    expect(getCustomModuleLinksError('npmx,ftp://example.com')).toBeTruthy();
+    expect(getCustomModuleLinksError('not-csv', metadata)).toBeTruthy();
     expect(
-      getCustomModuleLinksError('npmx,https://example.com/{unknown}'),
+      getCustomModuleLinksError('extra,columns,are invalid', metadata),
     ).toBeTruthy();
-    expect(getCustomModuleLinksError('npmx,https://example.com/{+name}')).toBe(
-      '',
-    );
+    expect(
+      getCustomModuleLinksError('npmx,ftp://example.com', metadata),
+    ).toBeTruthy();
+    expect(
+      getCustomModuleLinksError('npmx,https://example.com/{unknown}', metadata),
+    ).toBeTruthy();
+    expect(
+      getCustomModuleLinksError('npmx,https://example.com/{+name}', metadata),
+    ).toBe('');
   });
 });

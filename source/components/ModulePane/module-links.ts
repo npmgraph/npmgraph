@@ -1,21 +1,13 @@
 const CUSTOM_LINKS_ERROR =
   'Each non-empty row must contain a label and a valid HTTP(S) URL separated by a comma.';
 
-type LinkMetadata = {
+export type LinkMetadata = {
   name: string;
   version: string;
   repository?: string;
   homepage?: string;
   // False for modules loaded from a URL: their name/version don't identify a registry package
   fromRegistry?: boolean;
-};
-
-// Sample package for previewing and validating link templates
-export const PREVIEW_METADATA: LinkMetadata = {
-  name: 'eslint',
-  version: '10.16.0',
-  repository: 'https://github.com/eslint/eslint',
-  homepage: 'https://eslint.org',
 };
 
 function parseLine(
@@ -26,7 +18,7 @@ function parseLine(
     repository = '',
     homepage = '',
     fromRegistry = true,
-  }: LinkMetadata = PREVIEW_METADATA,
+  }: LinkMetadata,
 ) {
   const [label = '', ...urlParts] = line.split(',');
 
@@ -62,11 +54,14 @@ function parseLine(
   return undefined;
 }
 
-export function getCustomModuleLinksError(input: string) {
+export function getCustomModuleLinksError(
+  input: string,
+  metadata: LinkMetadata,
+) {
   return input
     .split('\n')
     .filter(line => line.trim())
-    .every(line => parseLine(line))
+    .every(line => parseLine(line, metadata))
     ? ''
     : CUSTOM_LINKS_ERROR;
 }
