@@ -3,16 +3,23 @@ import {
   useEffect,
   useImperativeHandle,
   useRef,
+  type PointerEvent,
   type ReactNode,
   type Ref,
 } from 'react';
 import { $optional } from 'select-dom';
+import { cn } from '../../lib/dom.ts';
 import * as appStyles from '../App/App.module.scss';
 import * as styles from './GraphDiagram.module.scss';
 import { getFitScale, type Viewport } from './viewport-util.ts';
 
 // The sizer gives the page the scaled size of the content, which is only scaled visually
-function scaleContent(sizer: HTMLElement, content: HTMLElement, scale: number) {
+function scaleContent(
+  sizer: HTMLElement,
+  content: HTMLElement,
+  scale: number,
+  isTight: boolean,
+) {
   // While the graph is hidden, the page keeps its size so that a scroll position can be restored
   if (content.offsetWidth === 0) {
     return;
@@ -24,21 +31,62 @@ function scaleContent(sizer: HTMLElement, content: HTMLElement, scale: number) {
   content.style.transform = `scale(${scale})`;
 
   // The page has to be as wide as the graph for the sticky header to stay in place
-  document.documentElement.style.setProperty('--graph-width', `${width}px`);
+  if (isTight) {
+    document.documentElement.style.setProperty('--graph-width', `${width}px`);
+  }
+}
+
+// What scrolls the graph: the page on tight screens, otherwise the wrapper
+function getScroller(wrapper: HTMLElement, isTight: boolean) {
+  return isTight ? document.documentElement : wrapper;
+}
+
+// Dragging with the mouse scrolls the graph, touch and trackpads scroll natively
+function pan(event: PointerEvent<HTMLElement>, isTight: boolean) {
+  if (isTight || event.pointerType !== 'mouse' || event.button !== 0) {
+    return;
+  }
+
+  const scroller = event.currentTarget;
+  let { clientX, clientY } = event;
+  const controller = new AbortController();
+  const { signal } = controller;
+  const stop = () => {
+    controller.abort();
+  };
+
+  document.addEventListener(
+    'pointermove',
+    move => {
+      scroller.scrollBy({
+        left: clientX - move.clientX,
+        top: clientY - move.clientY,
+        behavior: 'instant',
+      });
+      ({ clientX, clientY } = move);
+    },
+    { signal },
+  );
+  for (const type of ['pointerup', 'pointercancel']) {
+    document.addEventListener(type, stop, { signal });
+  }
 }
 
 /**
-The page scrolls natively below the sticky header, only the pinch gesture is handled here.
-The ref implements the parts of the `react-zoom-pan-pinch` controls that the viewport helpers use.
+Tight screens scroll the page natively below the sticky header, the rest scroll this element.
+Only the pinch gesture (touch or trackpad) and dragging with the mouse are handled here.
+The ref implements the controls that the viewport helpers use.
 */
 export default function NativeViewport({
   ref,
+  isTight,
   minScale,
   maxScale,
   onScaleChange,
   children,
 }: {
   ref: Ref<Viewport>;
+  isTight: boolean;
   minScale: number;
   maxScale: number;
   onScaleChange: (scale: number) => void;
@@ -55,17 +103,21 @@ export default function NativeViewport({
     const sizer = sizerRef.current!;
     const content = contentRef.current!;
     const observer = new ResizeObserver(() => {
-      scaleContent(sizer, content, scaleRef.current);
+      scaleContent(sizer, content, scaleRef.current, isTight);
     });
     observer.observe(content);
     return () => {
       observer.disconnect();
       document.documentElement.style.removeProperty('--graph-width');
     };
-  }, []);
+  }, [isTight]);
 
   // Effect: Only the screen below the sticky header is visible
   useEffect(() => {
+    if (!isTight) {
+      return;
+    }
+
     const frame = frameRef.current!;
     const header = $optional(`.${appStyles.stickyTop}`);
     const update = () => {
@@ -83,12 +135,13 @@ export default function NativeViewport({
     return () => {
       observer.disconnect();
     };
-  }, []);
+  }, [isTight]);
 
   useImperativeHandle(ref, () => {
     const sizer = sizerRef.current!;
     const content = contentRef.current!;
-    const frame = frameRef.current!;
+    const scroller = getScroller(wrapperRef.current!, isTight);
+    const frame = isTight ? frameRef.current! : scroller;
 
     // Where the corner of the graph is, relative to what's visible
     const getPosition = () => {
@@ -105,7 +158,7 @@ export default function NativeViewport({
     ) => {
       const isZoom = scale !== scaleRef.current;
       scaleRef.current = scale;
-      scaleContent(sizer, content, scale);
+      scaleContent(sizer, content, scale, isTight);
       onScaleChange(scale);
 
       // Scrolling to the same spot would interrupt a scroll in progress
@@ -113,7 +166,7 @@ export default function NativeViewport({
       const left = currentX - x;
       const top = currentY - y;
       if (Math.abs(left) >= 1 || Math.abs(top) >= 1) {
-        window.scrollBy({
+        scroller.scrollBy({
           left,
           top,
           behavior: animationTime && !isZoom ? 'smooth' : 'instant',
@@ -139,7 +192,7 @@ export default function NativeViewport({
         );
       },
     };
-  }, [onScaleChange]);
+  }, [onScaleChange, isTight]);
 
   usePinch(
     ({ first, last, memo, offset, origin, event }) => {
@@ -151,7 +204,7 @@ export default function NativeViewport({
       const [scale] = offset;
       const [x, y] = origin;
       const content = contentRef.current!;
-      const root = document.documentElement;
+      const scroller = getScroller(wrapperRef.current!, isTight);
 
       // Where a pinch started
       type PinchStart = {
@@ -169,7 +222,7 @@ export default function NativeViewport({
         // Not cancelable if the page was already scrolling
         const isTouch = event.type.startsWith('touch');
         if (isTouch) {
-          root.style.overflow = 'hidden';
+          scroller.style.overflow = 'hidden';
         }
 
         // The point of the graph between the fingers has to stay there
@@ -178,28 +231,28 @@ export default function NativeViewport({
           isTouch,
           anchorX: (x - box.left) / scaleRef.current,
           anchorY: (y - box.top) / scaleRef.current,
-          left: box.left + window.scrollX,
-          top: box.top + window.scrollY,
+          left: box.left + scroller.scrollLeft,
+          top: box.top + scroller.scrollTop,
         };
       }
 
       // While touching, only the transform changes. The page is resized and scrolled at the end.
       const translateX =
-        x - start.anchorX * scale - (start.left - window.scrollX);
+        x - start.anchorX * scale - (start.left - scroller.scrollLeft);
       const translateY =
-        y - start.anchorY * scale - (start.top - window.scrollY);
+        y - start.anchorY * scale - (start.top - scroller.scrollTop);
       content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
 
       if (last) {
         if (start.isTouch) {
-          root.style.removeProperty('overflow');
+          scroller.style.removeProperty('overflow');
         }
 
         scaleRef.current = scale;
-        scaleContent(sizerRef.current!, content, scale);
+        scaleContent(sizerRef.current!, content, scale, isTight);
 
         const { left, top } = content.getBoundingClientRect();
-        window.scrollBy({
+        scroller.scrollBy({
           left: left + start.anchorX * scale - x,
           top: top + start.anchorY * scale - y,
           behavior: 'instant',
@@ -219,7 +272,14 @@ export default function NativeViewport({
   );
 
   return (
-    <div ref={wrapperRef} className={styles.nativeViewport}>
+    <div
+      ref={wrapperRef}
+      className={cn(styles.nativeViewport, { [styles.scrollable]: !isTight })}
+      tabIndex={isTight ? undefined : 0}
+      onPointerDown={event => {
+        pan(event, isTight);
+      }}
+    >
       <div ref={frameRef} className={styles.nativeFrame} />
       <div ref={sizerRef} className={styles.nativeSizer}>
         <div ref={contentRef} className={styles.nativeContent}>

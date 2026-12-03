@@ -8,27 +8,28 @@
   min-height: 0;
 }
 
-.viewport {
-  flex: 1;
-  cursor: grab;
-  min-width: 0;
-
-  &:active {
-    cursor: grabbing;
-  }
-
-  /* Focusable for the keyboard controls, but the library focuses it when clicked */
-  /* and the browser then treats it as :focus-visible, so :focus is all we can use */
-  &:focus {
-    outline: none;
-  }
-}
-
-/* The page scrolls, only the pinch gesture is handled by NativeViewport */
+/* The page scrolls on tight screens, only the pinch gesture is handled by NativeViewport */
 .nativeViewport {
   display: flex;
   flex: 1;
   min-width: 0;
+
+  /* Elsewhere the graph scrolls and can be dragged. It's focusable for the keyboard controls, */
+  /* but the browser treats it as :focus-visible when clicked, so :focus is all we can use */
+  &.scrollable {
+    cursor: grab;
+    min-height: 0;
+    overflow: auto;
+    scrollbar-width: none;
+
+    &:active {
+      cursor: grabbing;
+    }
+
+    &:focus {
+      outline: none;
+    }
+  }
 }
 
 /* Measures what's visible of the graph, which is the screen below the sticky header */

@@ -9,11 +9,6 @@ import {
   useState,
 } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
-import {
-  TransformComponent,
-  TransformWrapper,
-  type ReactZoomPanPinchContentRef,
-} from 'react-zoom-pan-pinch';
 import { $, $$optional } from 'select-dom';
 import useAsyncEffect from '../../hooks/useAsyncEffect.ts';
 import useCollapse from '../../hooks/useCollapse.ts';
@@ -43,10 +38,6 @@ import type { SimpleColorizer } from '../colorizers/types.ts';
 import ErrorFallback from '../ErrorFallback.tsx';
 import * as styles from './GraphDiagram.module.scss';
 import GraphDiagramExportButtons from './GraphDiagramExportButtons.tsx';
-import {
-  GraphDiagramZoomButtons,
-  ZoomButtons,
-} from './GraphDiagramZoomButtons.tsx';
 import NativeViewport from './NativeViewport.tsx';
 import useDiagramElement from './useDiagramElement.ts';
 import useGraphClick from './useGraphClick.ts';
@@ -57,6 +48,7 @@ import {
   zoomAroundCenter,
   type Viewport,
 } from './viewport-util.ts';
+import { ZoomButtons } from './ZoomButtons.tsx';
 
 const MAX_SCALE = 4;
 const idSeen = new Set<unknown>();
@@ -94,15 +86,10 @@ function GraphDiagramInner() {
     query.length > 0 &&
     query.every(key => graph.failedEntryModules.has(key));
 
-  // Tight screens scroll the page natively and only pinch to zoom, the rest use the library
-  const libraryRef = useRef<ReactZoomPanPinchContentRef>(null);
-  const nativeRef = useRef<Viewport>(null);
-  const transformRef = isTightScreen ? nativeRef : libraryRef;
+  const transformRef = useRef<Viewport>(null);
   const [minScale, setMinScale] = useState(0.05);
   const [scale, setScale] = useState(1);
-  // Position of the graph when the pointer went down, to tell a click from a drag.
-  // The library's panning callbacks aren't used for this because they don't always
-  // come in pairs (e.g. trackpad panning never calls onPanningStop).
+  // Position of the graph when the pointer went down, to tell a click from a drag
   const pointerDownPositionRef = useRef<[number, number]>(undefined);
 
   // Filter for which modules should be shown / collapsed in the graph
@@ -217,7 +204,7 @@ function GraphDiagramInner() {
 
   const graphElement = <div ref={graphRef} className={styles.graph} />;
 
-  const root = (
+  return (
     // eslint-disable-next-line react-doctor/no-static-element-interactions, react-doctor/click-events-have-key-events -- The links inside the nodes are natively focusable and clickable with the keyboard
     <div
       className={styles.root}
@@ -257,69 +244,29 @@ function GraphDiagramInner() {
         </div>
       ) : (
         <div className={styles.graphControls}>
-          {isTightScreen ? (
-            <ZoomButtons
-              fitScale={minScale}
-              scale={scale}
-              onActualSize={() => {
-                zoomAroundCenter(transformRef.current, 1);
-              }}
-              onFit={() => {
-                void transformRef.current?.fitToView({ maxScale: 1 });
-              }}
-            />
-          ) : (
-            <GraphDiagramZoomButtons fitScale={minScale} />
-          )}
+          <ZoomButtons
+            fitScale={minScale}
+            scale={scale}
+            onActualSize={() => {
+              zoomAroundCenter(transformRef.current, 1);
+            }}
+            onFit={() => {
+              void transformRef.current?.fitToView({ maxScale: 1 });
+            }}
+          />
           <GraphDiagramExportButtons />
         </div>
       )}
-      {isTightScreen ? (
-        <NativeViewport
-          ref={nativeRef}
-          minScale={minScale}
-          maxScale={MAX_SCALE}
-          onScaleChange={setScale}
-        >
-          {graphElement}
-        </NativeViewport>
-      ) : (
-        <TransformComponent
-          wrapperClass={styles.viewport}
-          wrapperStyle={{ width: '100%', height: '100%' }}
-        >
-          {graphElement}
-        </TransformComponent>
-      )}
+      <NativeViewport
+        ref={transformRef}
+        isTight={isTightScreen}
+        minScale={minScale}
+        maxScale={MAX_SCALE}
+        onScaleChange={setScale}
+      >
+        {graphElement}
+      </NativeViewport>
     </div>
-  );
-
-  return isTightScreen ? (
-    root
-  ) : (
-    <TransformWrapper
-      ref={libraryRef}
-      minScale={minScale}
-      maxScale={MAX_SCALE}
-      zoomAnimation={{ size: 0 }}
-      doubleClick={{ disabled: true }}
-      wheel={{
-        wheelDisabled: true,
-        step: 0.01,
-      }}
-      trackPadPanning={{
-        disabled: false,
-        velocityDisabled: true,
-      }}
-      keyboard={{ disabled: false }}
-      panning={{
-        // Without this it becomes a bit difficult to click on the nodes,
-        // panning starts if you move by 1px and it prevents the default.
-        excluded: ['node'],
-      }}
-    >
-      {root}
-    </TransformWrapper>
   );
 }
 

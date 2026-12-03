@@ -1,25 +1,5 @@
 import ScreenNormalIcon from 'octicons-plain-react/ScreenNormal';
-import { useControls, useTransformComponent } from 'react-zoom-pan-pinch';
 import { Button, ButtonGroup } from '../Button.tsx';
-import { zoomAroundCenter } from './viewport-util.ts';
-
-export function GraphDiagramZoomButtons({ fitScale }: { fitScale: number }) {
-  const controls = useControls();
-  const scale = useTransformComponent(({ state }) => state.scale);
-
-  return (
-    <ZoomButtons
-      fitScale={fitScale}
-      scale={scale}
-      onActualSize={() => {
-        zoomAroundCenter(controls, 1);
-      }}
-      onFit={() => {
-        void controls.fitToView({ maxScale: 1 });
-      }}
-    />
-  );
-}
 
 // `fitScale` is the scale at which the whole graph fits the view, up to 1
 export function ZoomButtons({

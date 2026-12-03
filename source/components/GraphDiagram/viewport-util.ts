@@ -1,4 +1,4 @@
-/** The parts of the `react-zoom-pan-pinch` controls that are used, so that they can be provided by other viewports */
+/** The controls of the viewport that the helpers below use */
 export type Viewport = {
   instance: {
     wrapperComponent: HTMLElement | null;
