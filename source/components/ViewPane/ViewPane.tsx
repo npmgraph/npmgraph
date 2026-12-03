@@ -7,8 +7,9 @@ import { parseCommaList } from '../../lib/array-util.ts';
 import { PARAM_DEPENDENCIES, PARAM_SIZING } from '../../lib/constants.ts';
 import { cn } from '../../lib/dom.ts';
 import type { DependencyKey } from '../../lib/graph-util.ts';
-import { Button, ButtonGroup } from '../Button.tsx';
+import { Button } from '../Button.tsx';
 import RegistryInput from '../InfoPane/RegistryInput.tsx';
+import { ModuleLinkButton } from '../ModulePane/ModuleLinks.tsx';
 import {
   getCustomModuleLinksError,
   parseCustomModuleLinks,
@@ -17,6 +18,7 @@ import {
 import ColorizeInput from '../ReportPane/ColorizeInput.tsx';
 import { Pane } from '../ui/Pane.tsx';
 import { CollapsibleSection } from '../ui/Section.tsx';
+import { ToolbarSection } from '../ui/Toolbar.tsx';
 import { Toggle } from '../ui/Toggle.tsx';
 import * as styles from './ViewPane.module.css';
 
@@ -130,19 +132,19 @@ export default function ViewPane(props: HTMLProps<HTMLDivElement>) {
         />
         <div className={styles.customLinksPreviewRow}>
           Preview
-          <ButtonGroup
-            aria-label="Preview of Module tab link buttons"
-            className={styles.customLinksPreview}
-            role="group"
-          >
-            {parseCustomModuleLinks(customLinks, PREVIEW_METADATA).map(
-              ({ label, href }) => (
-                <Button key={`${label}:${href}`} target="_blank" href={href}>
-                  {label}
-                </Button>
-              ),
-            )}
-          </ButtonGroup>
+          <div aria-label="Preview of Module tab link buttons" role="group">
+            <ToolbarSection>
+              {parseCustomModuleLinks(customLinks, PREVIEW_METADATA).map(
+                ({ label, href }) => (
+                  <ModuleLinkButton
+                    key={`${label}:${href}`}
+                    label={label}
+                    href={href}
+                  />
+                ),
+              )}
+            </ToolbarSection>
+          </div>
         </div>
         <p className={styles.customLinksHelp}>
           CSV: one link per line with label,URL columns.

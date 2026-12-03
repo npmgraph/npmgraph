@@ -64,7 +64,7 @@ function getLinkContent(label: string, href: string) {
   }
 }
 
-function ModuleLinkButton({
+export function ModuleLinkButton({
   label,
   href,
   ...props
