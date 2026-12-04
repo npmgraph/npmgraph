@@ -7,7 +7,6 @@ import { useTab } from '../hooks/useTab.ts';
 import { useTabScroll } from '../hooks/useTabScroll.ts';
 import { PaneType } from '../lib/constants.ts';
 import { cn } from '../lib/dom.ts';
-import { useGlobalState } from '../lib/GlobalStore.ts';
 import ErrorsBox from './InfoPane/ErrorsBox.tsx';
 import InfoPane from './InfoPane/InfoPane.tsx';
 import * as styles from './Inspector.module.scss';
@@ -35,7 +34,6 @@ function getScrollKey(tab: string, content: string, selection: string) {
 export default function Inspector(props: HTMLProps<HTMLDivElement>) {
   const { className, ...restProps } = props;
   const [tab] = useTab();
-  const [isGraphVisible] = useGlobalState('isGraphVisible');
   const isTightScreen = useIsTightScreen();
   // The tab updates synchronously, so defer it to keep showing the previous one while the next suspends
   const deferredTab = useDeferredValue(tab);
@@ -45,9 +43,7 @@ export default function Inspector(props: HTMLProps<HTMLDivElement>) {
   const [selectionType, selectionValue] = useGraphSelection();
 
   // The graph is rendered by App, so it doesn't change when switching tabs
-  const isHidden =
-    !isReportOnly &&
-    (tab === PaneType.NONE || (isTightScreen && isGraphVisible));
+  const isHidden = !isReportOnly && tab === PaneType.NONE;
   const shownTab = isReportOnly ? PaneType.REPORT : deferredTab;
 
   useTabScroll(

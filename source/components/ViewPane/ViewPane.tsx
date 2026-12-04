@@ -7,17 +7,28 @@ import { parseCommaList } from '../../lib/array-util.ts';
 import { PARAM_DEPENDENCIES, PARAM_SIZING } from '../../lib/constants.ts';
 import { cn } from '../../lib/dom.ts';
 import type { DependencyKey } from '../../lib/graph-util.ts';
-import { Button, ButtonGroup } from '../Button.tsx';
+import { Button } from '../Button.tsx';
 import RegistryInput from '../InfoPane/RegistryInput.tsx';
 import {
   getCustomModuleLinksError,
   parseCustomModuleLinks,
+  type LinkMetadata,
 } from '../ModulePane/module-links.ts';
+import { ModuleLinkButton } from '../ModulePane/ModuleLinks.tsx';
 import ColorizeInput from '../ReportPane/ColorizeInput.tsx';
 import { Pane } from '../ui/Pane.tsx';
 import { CollapsibleSection } from '../ui/Section.tsx';
 import { Switch } from '../ui/Switch.tsx';
+import { ToolbarSection } from '../ui/Toolbar.tsx';
 import * as styles from './ViewPane.module.css';
+
+// Sample package for previewing and validating link templates
+const PREVIEW_METADATA: LinkMetadata = {
+  name: '@eslint/js',
+  version: '10.0.1',
+  repository: 'https://github.com/eslint/eslint',
+  homepage: 'https://eslint.org',
+};
 
 export default function ViewPane(props: HTMLProps<HTMLDivElement>) {
   const [customLinks, setCustomLinks] = useCustomModuleLinks();
@@ -29,7 +40,10 @@ export default function ViewPane(props: HTMLProps<HTMLDivElement>) {
   const hasDefaultLinks = customLinks === DEFAULT_CUSTOM_MODULE_LINKS;
   const [depTypes, setDepTypes] = useHashParam(PARAM_DEPENDENCIES);
   const [sizing, setSizing] = useHashParam(PARAM_SIZING);
-  const customLinksError = getCustomModuleLinksError(customLinks);
+  const customLinksError = getCustomModuleLinksError(
+    customLinks,
+    PREVIEW_METADATA,
+  );
 
   useEffect(() => {
     customLinksRef.current?.setCustomValidity(customLinksError);
@@ -121,7 +135,7 @@ export default function ViewPane(props: HTMLProps<HTMLDivElement>) {
           onChange={event => {
             const { currentTarget } = event;
             currentTarget.setCustomValidity(
-              getCustomModuleLinksError(currentTarget.value),
+              getCustomModuleLinksError(currentTarget.value, PREVIEW_METADATA),
             );
             currentTarget.reportValidity();
             setCustomLinks(currentTarget.value);
@@ -129,22 +143,19 @@ export default function ViewPane(props: HTMLProps<HTMLDivElement>) {
         />
         <div className={styles.customLinksPreviewRow}>
           Preview
-          <ButtonGroup
-            aria-label="Preview of Module tab link buttons"
-            className={styles.customLinksPreview}
-            role="group"
-          >
-            {parseCustomModuleLinks(customLinks, {
-              name: 'package',
-              version: '1.0.0',
-              repository: 'https://example.com/repository',
-              homepage: 'https://example.com/homepage',
-            }).map(({ label }) => (
-              <Button key={label} disabled>
-                {label}
-              </Button>
-            ))}
-          </ButtonGroup>
+          <div aria-label="Preview of Module tab link buttons" role="group">
+            <ToolbarSection>
+              {parseCustomModuleLinks(customLinks, PREVIEW_METADATA).map(
+                ({ label, href }) => (
+                  <ModuleLinkButton
+                    key={`${label}:${href}`}
+                    label={label}
+                    href={href}
+                  />
+                ),
+              )}
+            </ToolbarSection>
+          </div>
         </div>
         <p className={styles.customLinksHelp}>
           CSV: one link per line with label,URL columns.

@@ -1,5 +1,4 @@
 import { PaneType } from '../lib/constants.ts';
-import { useGlobalState } from '../lib/GlobalStore.ts';
 import { queryModuleCache, type QueryTypeValue } from '../lib/ModuleCache.ts';
 import useGraphSelection from './useGraphSelection.ts';
 import { useIsTightScreen } from './useIsTightScreen.ts';
@@ -11,11 +10,11 @@ import { useTab } from './useTab.ts';
 // `inspect` is for pickers that mean to look at the module, e.g. the graph.
 export function useSelect({ inspect = false } = {}) {
   const setSelection = useGraphSelection()[2];
-  const [, selectTab] = useTab();
+  const [tab, selectTab, showGraph] = useTab();
   const [isReportOnly, , leaveReportOnly] = useReportOnly();
   const isTightScreen = useIsTightScreen();
-  const [isGraphVisible, setGraphVisible] = useGlobalState('isGraphVisible');
-  const isGraphShown = !isReportOnly && (!isTightScreen || isGraphVisible);
+  const isGraphShown =
+    !isReportOnly && (!isTightScreen || tab === PaneType.NONE);
 
   return (type: QueryTypeValue, value: string) => {
     const count = queryModuleCache(type, value).size;
@@ -35,7 +34,7 @@ export function useSelect({ inspect = false } = {}) {
       if (target === 'module') {
         selectTab(PaneType.MODULE);
       } else if (target === 'graph') {
-        setGraphVisible(true);
+        showGraph();
       }
     };
 

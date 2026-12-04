@@ -4,7 +4,6 @@ import useReportOnly from '../../hooks/useReportOnly.ts';
 import { useTab } from '../../hooks/useTab.ts';
 import { PaneType, type PaneTypes } from '../../lib/constants.ts';
 import { cn, getScroller } from '../../lib/dom.ts';
-import { useGlobalState } from '../../lib/GlobalStore.ts';
 import { InspectorCloseButton } from './InspectorCloseButton.tsx';
 import * as styles from './Tabs.module.scss';
 import * as utilities from './utilities.module.css';
@@ -12,14 +11,13 @@ import * as utilities from './utilities.module.css';
 const GRAPH = 'graph';
 
 export default function Tabs({ className }: HTMLProps<HTMLInputElement>) {
-  const [tab, selectTab] = useTab();
-  const [isGraphVisible, setGraphVisible] = useGlobalState('isGraphVisible');
+  const [tab, selectTab, showGraph] = useTab();
   const isTightScreen = useIsTightScreen();
   const [isReportOnly, , leaveReportOnly] = useReportOnly();
   const isInspectorOpen = isReportOnly || tab !== PaneType.NONE;
   // The report-only view doesn't change the selected tab
   const currentTab = isReportOnly ? PaneType.REPORT : tab;
-  const isGraphShown = isTightScreen && isGraphVisible && !isReportOnly;
+  const isGraphShown = isTightScreen && tab === PaneType.NONE && !isReportOnly;
 
   // The graph isn't a tab, it's a view that takes turns with the inspector
   const tabs: Array<{
@@ -41,10 +39,9 @@ export default function Tabs({ className }: HTMLProps<HTMLInputElement>) {
           .filter(item => item.visible !== false)
           .map(({ id, label }) => {
             const isSelected =
-              isInspectorOpen &&
-              (id === GRAPH
+              id === GRAPH
                 ? isGraphShown
-                : !isGraphShown && currentTab === id);
+                : isInspectorOpen && currentTab === id;
 
             return (
               <div
@@ -81,11 +78,7 @@ export default function Tabs({ className }: HTMLProps<HTMLInputElement>) {
 
                     const show = () => {
                       if (id === GRAPH) {
-                        if (tab === PaneType.NONE) {
-                          selectTab(null);
-                        }
-
-                        setGraphVisible(true);
+                        showGraph();
                         return;
                       }
 

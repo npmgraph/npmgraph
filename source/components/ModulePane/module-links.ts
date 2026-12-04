@@ -1,7 +1,7 @@
 const CUSTOM_LINKS_ERROR =
   'Each non-empty row must contain a label and a valid HTTP(S) URL separated by a comma.';
 
-type LinkMetadata = {
+export type LinkMetadata = {
   name: string;
   version: string;
   repository?: string;
@@ -54,18 +54,14 @@ function parseLine(
   return undefined;
 }
 
-export function getCustomModuleLinksError(input: string) {
+export function getCustomModuleLinksError(
+  input: string,
+  metadata: LinkMetadata,
+) {
   return input
     .split('\n')
     .filter(line => line.trim())
-    .every(line =>
-      parseLine(line, {
-        name: 'package',
-        version: '1.0.0',
-        repository: 'https://example.com/repository',
-        homepage: 'https://example.com/homepage',
-      }),
-    )
+    .every(line => parseLine(line, metadata))
     ? ''
     : CUSTOM_LINKS_ERROR;
 }

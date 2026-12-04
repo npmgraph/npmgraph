@@ -1,19 +1,10 @@
 import { useCallback, useSyncExternalStore } from 'react';
-import {
-  PaneType,
-  PARAM_QUERY,
-  PARAM_TAB,
-  TIGHT_SCREEN_QUERY,
-} from './constants.ts';
 import type { GraphState } from './graph-types.ts';
 import type Module from './Module.ts';
-import { hashGet, searchGet } from './url-util.ts';
 
 type GlobalState = {
   colorize?: string;
   graph: GraphState;
-  // On tight screens the graph and the inspector take turns
-  isGraphVisible: boolean;
   // The info tab isn't stored in the URL, a link never opens it
   isInfoOpen: boolean;
   lastVisit: number;
@@ -21,23 +12,12 @@ type GlobalState = {
   selectedModules?: Map<string, Module>;
 };
 
-function _isGraphInitiallyVisible() {
-  // A deep link to a tab shows that tab instead
-  return (
-    globalThis.window !== undefined &&
-    globalThis.matchMedia(TIGHT_SCREEN_QUERY).matches &&
-    Boolean(searchGet(PARAM_QUERY)) &&
-    (hashGet(PARAM_TAB) ?? PaneType.NONE) === PaneType.NONE
-  );
-}
-
 let globalState: GlobalState = {
   graph: {
     moduleInfos: new Map(),
     entryModules: new Set(),
     failedEntryModules: new Map(),
   },
-  isGraphVisible: _isGraphInitiallyVisible(),
   isInfoOpen: false,
   lastVisit: 0,
   location: new URL(location.href),
