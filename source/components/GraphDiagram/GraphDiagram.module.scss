@@ -8,20 +8,52 @@
   min-height: 0;
 }
 
-.viewport {
+/* The page scrolls on tight screens, only the pinch gesture is handled by NativeViewport */
+.nativeViewport {
+  display: flex;
   flex: 1;
-  cursor: grab;
   min-width: 0;
 
-  &:active {
-    cursor: grabbing;
-  }
+  /* Elsewhere the graph scrolls and can be dragged. It's focusable for the keyboard controls, */
+  /* but the browser treats it as :focus-visible when clicked, so :focus is all we can use */
+  &.scrollable {
+    cursor: grab;
+    min-height: 0;
+    overflow: auto;
+    scrollbar-width: none;
 
-  /* Focusable for the keyboard controls, but the library focuses it when clicked */
-  /* and the browser then treats it as :focus-visible, so :focus is all we can use */
-  &:focus {
-    outline: none;
+    &:active {
+      cursor: grabbing;
+    }
+
+    &:focus {
+      outline: none;
+    }
   }
+}
+
+/* Measures what's visible of the graph, which is the screen below the sticky header */
+.nativeFrame {
+  position: fixed;
+  visibility: hidden;
+  inset-inline: 0;
+  pointer-events: none;
+}
+
+/* As big as the scaled graph, which it centers when it's smaller than the viewport */
+.nativeSizer {
+  position: relative;
+  flex: none;
+  margin: auto;
+}
+
+.nativeContent {
+  display: flex;
+  position: absolute;
+  transform-origin: 0 0;
+  inset: 0 auto auto 0;
+  width: fit-content;
+  height: fit-content;
 }
 
 .graph {

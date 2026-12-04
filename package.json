@@ -43,6 +43,7 @@
   "dependencies": {
     "@bugsnag/js": "^9.1.0",
     "@hpcc-js/wasm-graphviz": "^1.30.0",
+    "@use-gesture/react": "^10.3.1",
     "@visx/axis": "^4.0.0",
     "@visx/grid": "^4.0.0",
     "@visx/scale": "^4.0.0",
@@ -58,7 +59,6 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-error-boundary": "^6.1.6",
-    "react-zoom-pan-pinch": "^4.4.0",
     "select-dom": "^10.1.0",
     "simplur": "^4.1.2",
     "verkit": "^0.5.0"
