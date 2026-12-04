@@ -46,8 +46,8 @@ export function useTabScroll(
 
       positions.set(currentRef.current.tab, {
         key: currentRef.current.key,
-        top: scroller?.scrollTop ?? 0,
-        left: scroller?.scrollLeft ?? 0,
+        top: scroller.scrollTop,
+        left: scroller.scrollLeft,
       });
     };
 

@@ -154,6 +154,7 @@ function GraphDiagramInner() {
     return () => {
       observer.disconnect();
     };
+    // `isTightScreen` swaps what is observed
   }, [transformRef, isTightScreen]);
 
   const selectedModules = useMemo(
@@ -208,14 +209,19 @@ function GraphDiagramInner() {
     // eslint-disable-next-line react-doctor/no-static-element-interactions, react-doctor/click-events-have-key-events -- The links inside the nodes are natively focusable and clickable with the keyboard
     <div
       className={styles.root}
-      onPointerDown={() => {
-        const { positionX, positionY } =
-          transformRef.current?.instance.state ?? {};
-        pointerDownPositionRef.current =
-          positionX === undefined || positionY === undefined
-            ? undefined
-            : [positionX, positionY];
-      }}
+      onPointerDown={
+        // Scrolling natively never ends in a click, and touching should stay cheap
+        isTightScreen
+          ? undefined
+          : () => {
+              const { positionX, positionY } =
+                transformRef.current?.instance.state ?? {};
+              pointerDownPositionRef.current =
+                positionX === undefined || positionY === undefined
+                  ? undefined
+                  : [positionX, positionY];
+            }
+      }
       onDragStart={event => {
         // Dragging a node or link would start the browser's drag and drop
         event.preventDefault();

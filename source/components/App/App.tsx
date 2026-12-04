@@ -30,14 +30,6 @@ export default function App() {
   const [tab] = useTab();
   useExternalInput();
 
-  // On mobile the graph is a tab too, which shares the page's scroll with the others
-  useTabScroll(
-    'graph',
-    query.join(','),
-    isTightScreen,
-    isTightScreen && isGraphVisible && !isReportOnly && query.length > 0,
-  );
-
   // On mobile, show the graph when the query changes. The initial query is
   // handled by the initial state, which respects deep links to a tab.
   const queryKey = query.join(',');
@@ -52,6 +44,14 @@ export default function App() {
       setGraphVisible(true);
     }
   }, [queryKey, isTightScreen, setGraphVisible]);
+
+  // On mobile the graph is a tab too, which shares the page's scroll with the others
+  useTabScroll(
+    'graph',
+    queryKey,
+    isTightScreen,
+    isTightScreen && isGraphVisible && !isReportOnly && queryKey !== '',
+  );
 
   if (query.length === 0) {
     return (

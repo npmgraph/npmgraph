@@ -105,6 +105,8 @@ export default function NativeViewport({
     return () => {
       observer.disconnect();
       document.documentElement.style.removeProperty('--graph-width');
+      // In case it unmounts while pinching
+      document.documentElement.style.removeProperty('overflow');
     };
   }, [isTight]);
 

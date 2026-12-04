@@ -151,7 +151,10 @@ describe('graph', () => {
       });
 
       const root = $('svg g.node', doc()).getBoundingClientRect();
-      const view = $('.react-transform-wrapper', doc()).getBoundingClientRect();
+      const view = $(
+        '[class*="nativeViewport"]',
+        doc(),
+      ).getBoundingClientRect();
       expect(root.left).toBeGreaterThanOrEqual(view.left);
       expect(root.right).toBeLessThanOrEqual(view.right);
     },
