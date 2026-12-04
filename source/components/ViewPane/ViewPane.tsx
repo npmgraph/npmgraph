@@ -18,7 +18,7 @@ import { ModuleLinkButton } from '../ModulePane/ModuleLinks.tsx';
 import ColorizeInput from '../ReportPane/ColorizeInput.tsx';
 import { Pane } from '../ui/Pane.tsx';
 import { CollapsibleSection } from '../ui/Section.tsx';
-import { Toggle } from '../ui/Toggle.tsx';
+import { Switch } from '../ui/Switch.tsx';
 import { ToolbarSection } from '../ui/Toolbar.tsx';
 import * as styles from './ViewPane.module.css';
 
@@ -68,32 +68,32 @@ export default function ViewPane(props: HTMLProps<HTMLDivElement>) {
 
   return (
     <Pane {...props}>
-      <Toggle
+      <Switch
         checked={isIncludeDev}
-        onChange={() => {
-          setDependencyType('devDependencies', !isIncludeDev);
+        onChange={isChecked => {
+          setDependencyType('devDependencies', isChecked);
         }}
       >
         Include devDependencies
-      </Toggle>
+      </Switch>
 
-      <Toggle
+      <Switch
         checked={isIncludePeer}
-        onChange={() => {
-          setDependencyType('peerDependencies', !isIncludePeer);
+        onChange={isChecked => {
+          setDependencyType('peerDependencies', isChecked);
         }}
       >
         Include peerDependencies
-      </Toggle>
+      </Switch>
 
-      <Toggle
+      <Switch
         checked={sizing === ''}
-        onChange={() => {
-          setSizing(sizing === undefined);
+        onChange={isChecked => {
+          setSizing(isChecked);
         }}
       >
         Size modules by unpacked size
-      </Toggle>
+      </Switch>
 
       <hr />
 

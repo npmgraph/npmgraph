@@ -31,9 +31,8 @@ const searchValue = () => $('input#search-field', doc()).value;
 
 const tab = (name: string) => app().getByRole('tab', { name, exact: true });
 
-// Toggle is a button; its On/Off pill is aria-hidden (state is in aria-pressed)
 const toggle = (label: string) =>
-  app().getByRole('button', { name: label, exact: true });
+  app().getByRole('switch', { name: label, exact: true });
 
 // Wait for something to appear in the app's DOM
 const appears = async (css: string, text?: RegExp) =>
