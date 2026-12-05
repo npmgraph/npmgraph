@@ -13,6 +13,7 @@
   overflow-x: hidden;
   overflow-y: auto;
   color: var(--text);
+  font-variant-numeric: tabular-nums;
 
   // The page scrolls instead, which also lets section headings stick to it
   @include tight-screen {

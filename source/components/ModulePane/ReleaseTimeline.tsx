@@ -7,7 +7,7 @@ import useMeasure from '../../hooks/useMeasure.ts';
 import { cn } from '../../lib/dom.ts';
 import { isDefined } from '../../lib/guards.ts';
 import type Module from '../../lib/Module.ts';
-import { Section } from '../ui/Section.tsx';
+import { CollapsibleSection } from '../ui/Section.tsx';
 import * as styles from './ReleaseTimeline.module.css';
 
 function timestring(t: number) {
@@ -246,7 +246,7 @@ export function ReleaseTimeline({ module }: { module: Module }) {
   }
 
   return (
-    <Section title="Release timeline">
+    <CollapsibleSection title="Release timeline">
       <svg ref={ref} viewBox={`0 0 ${w} ${h}`} className={styles.root}>
         <GridColumns
           scale={xScale}
@@ -297,6 +297,6 @@ export function ReleaseTimeline({ module }: { module: Module }) {
           isPreV1={isPreV1}
         />
       </svg>
-    </Section>
+    </CollapsibleSection>
   );
 }

@@ -42,6 +42,7 @@
   color-scheme: light dark;
 
   --accent: #da6200;
+  --accent-border: oklch(from var(--accent) calc(l - 0.12) c h);
   --text-on-accent: white;
 
   // Release timeline: a purple → amber ramp, prereleases outlined in pink

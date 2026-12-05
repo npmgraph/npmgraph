@@ -4,7 +4,7 @@
   > summary,
   > h3 {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     gap: 0.5rem;
     cursor: default;
     margin-inline: calc(-1 * var(--pane-spacing-inline));
@@ -52,6 +52,7 @@
 
 /* A warning icon after the title */
 .warn {
+  align-self: center;
   vertical-align: middle;
   color: var(--accent);
 }

@@ -2,7 +2,7 @@ import { useGlobalState } from '../../lib/GlobalStore.ts';
 import type { GraphState } from '../../lib/graph-util.ts';
 import type Module from '../../lib/Module.ts';
 import { ModuleRows } from '../ui/Row.tsx';
-import { Section } from '../ui/Section.tsx';
+import { CollapsibleSection } from '../ui/Section.tsx';
 
 // Collect all dependents recursively (`seen` also stops cycles)
 function collectDependents(
@@ -35,8 +35,8 @@ export function ModuleDependents({ module }: { module: Module }) {
   }
 
   return (
-    <Section title="Dependents" count={dependents.length}>
+    <CollapsibleSection title="Dependents" count={dependents.length}>
       <ModuleRows modules={dependents} />
-    </Section>
+    </CollapsibleSection>
   );
 }
