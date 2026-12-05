@@ -257,7 +257,7 @@ describe('panes', () => {
   it('opens module pane on node keyboard activation', async () => {
     await goto('?q=debug');
     await nodeAppears('debug@');
-    $<SVGAElement>('svg g.node[data-module^="debug@"] a').focus();
+    $('svg g.node[data-module^="debug@"] a').focus();
     await userEvent.keyboard('{Enter}');
     await appears('h2', /^debug@/);
   });
@@ -271,7 +271,7 @@ describe('panes', () => {
       await nodeAppears('debug@');
       await userEvent.click(node());
       await appears('h2', /^debug@/);
-      const moduleVersion = $('h2')?.textContent?.trim().slice(6);
+      const moduleVersion = $('h2').textContent?.trim().slice(6);
       expect(
         $('a[href^="https://www.npmjs.com/package/debug/"]'),
       ).toBeDefined();
@@ -323,7 +323,7 @@ describe('panes', () => {
         }),
         '',
       );
-      expect($('details > summary')?.parentElement?.hasAttribute('open')).toBe(
+      expect($('details > summary').parentElement?.hasAttribute('open')).toBe(
         true,
       );
       expect(iframe.contentDocument!.activeElement).toBe(
@@ -350,13 +350,13 @@ describe('panes', () => {
       );
       await userEvent.click(tab('Module'));
       await vi.waitFor(() => {
-        expect($('a[href^="https://npmx.dev/"]')?.getAttribute('href')).toBe(
+        expect($('a[href^="https://npmx.dev/"]').getAttribute('href')).toBe(
           `https://npmx.dev/package/debug@${moduleVersion}`,
         );
       });
       await userEvent.click(tab('View'));
       await appears('details > summary');
-      expect($('details > summary')?.parentElement?.hasAttribute('open')).toBe(
+      expect($('details > summary').parentElement?.hasAttribute('open')).toBe(
         true,
       );
       await userEvent.click(

@@ -345,7 +345,7 @@ function updateNodeSelection(si: SelectionInfo, isSelection: boolean) {
 
 function updateEdgeSelection(si: SelectionInfo, isSelection: boolean) {
   for (const edge of $$optional('svg g.edge')) {
-    const edgeTitle = $('title', edge)?.textContent ?? '';
+    const edgeTitle = $('title', edge).textContent ?? '';
     const isUpstream = si.upstreamEdgeKeys.has(edgeTitle);
     const isDownstream = si.downstreamEdgeKeys.has(edgeTitle);
     edge.classList.toggle('upstream', isSelection && isUpstream);

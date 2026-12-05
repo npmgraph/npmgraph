@@ -77,6 +77,7 @@ export default defineConfig([
             refs: false,
             pkg: false,
             fn: false,
+            func: { fn: true, function: false },
             args: false,
             arg: false,
             i: false,
