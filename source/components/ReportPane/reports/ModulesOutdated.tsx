@@ -24,14 +24,6 @@ export default function ModulesOutdated() {
       warn
       title="Outdated modules"
       count={groups.reduce((total, [, modules]) => total + modules.length, 0)}
-      description={
-        <>
-          These modules are behind the <code>latest</code> version on npm. Newer
-          versions may include bug and security fixes. If an update is held back
-          by the version constraint of another module, consider asking{' '}
-          <em>upstream</em> module owners to update.
-        </>
-      }
     >
       {groups.map(([level, modules]) => (
         <div key={level} className={styles.group}>
