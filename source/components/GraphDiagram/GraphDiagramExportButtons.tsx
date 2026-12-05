@@ -26,15 +26,11 @@ export default function GraphDiagramExportButtons({
         <Button
           title="Download graph as SVG"
           onClick={() => {
-            const title =
-              query.length > 0
-                ? `Dependencies for ${query.join(', ')}`
-                : 'npm Dependency Diagrams';
-
-            downloadUrl(
-              getTemporarySvgUrl(cloneDiagram(diagramElement)),
-              title.replaceAll(/\W+/gv, '_') + '_dependencies.svg',
-            );
+            const url = getTemporarySvgUrl(cloneDiagram(diagramElement));
+            const title = `Dependencies for ${query.join(', ')}`
+              .replaceAll(/\W+/gv, '_')
+              .concat('_dependencies.svg');
+            downloadUrl(url, title);
           }}
         >
           <DownloadIcon />
@@ -99,10 +95,6 @@ function renderPng(graph: SVGSVGElement): {
 } {
   const svg = cloneDiagram(graph);
   const { width: viewBoxWidth, height: viewBoxHeight } = svg.viewBox.baseVal;
-
-  if (!viewBoxWidth || !viewBoxHeight) {
-    throw new Error('No viewBox');
-  }
 
   const maxScale = Math.sqrt(MAX_PNG_PIXELS / (viewBoxWidth * viewBoxHeight));
   const scale = Math.min(PNG_SCALE, maxScale);
