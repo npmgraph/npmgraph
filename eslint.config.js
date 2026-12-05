@@ -31,7 +31,6 @@ const disabledRules = [
   'unicorn/prefer-iterator-to-array', // TODO: 2027
 
   // Unwanted
-  '@stylistic/no-mixed-operators', // Should be part of prettier:compat but it's not?
   '@typescript-eslint/naming-convention', // I don't see this happening
   '@typescript-eslint/no-empty-function', // No reason to enforce this
   'import-x/order', // Handled by prettier-plugin-sort-imports
@@ -125,9 +124,6 @@ export default defineConfig([
     },
   },
   {
-    rules: Object.fromEntries(disabledRules.map(rule => [rule, 'off'])),
-  },
-  {
     files: [tsFilesGlob, jsFilesGlob, '**/*.css'],
     rules: {
       // https://github.com/sindresorhus/eslint-plugin-unicorn/issues/4027#issuecomment-7003173556
@@ -138,5 +134,9 @@ export default defineConfig([
         { cases: { kebabCase: true, camelCase: true, pascalCase: true } },
       ],
     },
+  },
+  // Keep this last so that it overrides every rule enabled above
+  {
+    rules: Object.fromEntries(disabledRules.map(rule => [rule, 'off'])),
   },
 ]);
