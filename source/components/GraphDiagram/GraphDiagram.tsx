@@ -257,7 +257,9 @@ function GraphDiagramInner() {
         ) : (
           <div className={styles.graphControls}>
             <GraphDiagramZoomButtons fitScale={minScale} />
-            <GraphDiagramExportButtons />
+            {diagramElement && (
+              <GraphDiagramExportButtons diagramElement={diagramElement} />
+            )}
           </div>
         )}
         <TransformComponent
@@ -416,7 +418,7 @@ async function colorizeElement(
   try {
     color = await colorizer.colorForModule(m);
   } catch (error) {
-    console.warn(`Error colorizing ${m.name}: ${(error as Error).message}`);
+    reportError(new Error(`Error colorizing ${m.name}`, { cause: error }));
   }
 
   if (signal.aborted) {
