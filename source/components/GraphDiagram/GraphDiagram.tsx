@@ -257,7 +257,7 @@ function GraphDiagramInner() {
         ) : (
           <div className={styles.graphControls}>
             <GraphDiagramZoomButtons fitScale={minScale} />
-            <GraphDiagramExportButtons />
+            <GraphDiagramExportButtons graphRef={graphRef} />
           </div>
         )}
         <TransformComponent

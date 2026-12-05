@@ -3,14 +3,12 @@ import CopyIcon from 'octicons-plain-react/Copy';
 import DownloadIcon from 'octicons-plain-react/Download';
 import MarkdownIcon from 'octicons-plain-react/Markdown';
 import { useState } from 'react';
-import { $ } from 'select-dom';
 import { useQuery } from '../../hooks/useQuery.ts';
 import PngIcon from '../../images/icons/png.svg?react';
 import { useGlobalState } from '../../lib/GlobalStore.ts';
 import { composeMermaid } from '../../lib/graph-util.ts';
 import { Button, ButtonGroup } from '../Button.tsx';
 import { ButtonFeedback, useFeedback } from '../ui/ButtonFeedback.tsx';
-import * as graphStyles from './GraphDiagram.module.scss';
 
 const MAX_PNG_PIXELS = 8_000_000;
 const PNG_SCALE = 2;
@@ -35,16 +33,12 @@ function collectCss() {
   return cssTexts.join('\n');
 }
 
-function getDiagramElement(): SVGSVGElement {
-  return $(`svg.${graphStyles.graphDiagram}`);
-}
-
 // Cloned, so we can tweak it as needed for export, with the app's styles inlined
-function cloneDiagram() {
+function cloneDiagram(graphElement: SVGSVGElement) {
   const style = document.createElement('style');
   style.textContent = collectCss();
 
-  const svg = getDiagramElement().cloneNode(true) as SVGSVGElement;
+  const svg = graphElement.cloneNode(true) as SVGSVGElement;
   svg.append(style);
   return svg;
 }
@@ -88,8 +82,11 @@ async function rasterize(
 }
 
 // Starts rendering and returns right away, so `write()` can be called synchronously
-function renderPng(): { blob: Promise<Blob>; isCapped: boolean } {
-  const svg = cloneDiagram();
+function renderPng(graph: SVGSVGElement): {
+  blob: Promise<Blob>;
+  isCapped: boolean;
+} {
+  const svg = cloneDiagram(graph);
   const { width: viewBoxWidth, height: viewBoxHeight } = svg.viewBox.baseVal;
 
   if (!viewBoxWidth || !viewBoxHeight) {
@@ -112,12 +109,12 @@ function renderPng(): { blob: Promise<Blob>; isCapped: boolean } {
   };
 }
 
-async function copyPng() {
+async function copyPng(graph: SVGSVGElement) {
   try {
     // write() needs to be called synchronously so Safari still sees the
     // click's user activation. Hence, we don't await here but, rather, pass a
     // promise to ClipboardItem, below
-    const { blob, isCapped } = renderPng();
+    const { blob, isCapped } = renderPng(graph);
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
     return `Graph image copied to clipboard${isCapped ? ` (scaled down to ${MAX_PNG_PIXELS / 1e6} megapixels)` : ''}`;
   } catch (error) {
@@ -137,7 +134,11 @@ async function copyPng() {
   }
 }
 
-export default function GraphDiagramExportButtons() {
+export default function GraphDiagramExportButtons({
+  graphRef,
+}: {
+  graphRef: React.RefObject<SVGSVGElement>;
+}) {
   const [graph] = useGlobalState('graph');
   const [query] = useQuery();
   const [isCopying, setIsCopying] = useState(false);
@@ -155,7 +156,7 @@ export default function GraphDiagramExportButtons() {
                 : 'npm Dependency Diagrams';
 
             downloadUrl(
-              getTemporarySvgUrl(cloneDiagram()),
+              getTemporarySvgUrl(cloneDiagram(graphRef.current)),
               title.replaceAll(/\W+/gv, '_') + '_dependencies.svg',
             );
           }}
@@ -171,7 +172,7 @@ export default function GraphDiagramExportButtons() {
                 title="Copy graph as PNG"
                 onClick={() => {
                   setIsCopying(false);
-                  void runWithFeedback(copyPng);
+                  void runWithFeedback(async () => copyPng(graphRef.current));
                 }}
               >
                 <PngIcon />
