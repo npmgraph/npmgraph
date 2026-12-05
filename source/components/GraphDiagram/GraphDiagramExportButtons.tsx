@@ -90,16 +90,13 @@ async function rasterize(
 // Starts rendering and returns right away, so `write()` can be called synchronously
 function renderPng(): { blob: Promise<Blob>; isCapped: boolean } {
   const svg = cloneDiagram();
-  const { width: viewBoxWidth, height: viewBoxHeight } =
-    svg.viewBox.baseVal;
+  const { width: viewBoxWidth, height: viewBoxHeight } = svg.viewBox.baseVal;
 
   if (!viewBoxWidth || !viewBoxHeight) {
     throw new Error('No viewBox');
   }
 
-  const maxScale = Math.sqrt(
-    MAX_PNG_PIXELS / (viewBoxWidth * viewBoxHeight),
-  );
+  const maxScale = Math.sqrt(MAX_PNG_PIXELS / (viewBoxWidth * viewBoxHeight));
   const scale = Math.min(PNG_SCALE, maxScale);
 
   const width = Math.max(1, Math.floor(viewBoxWidth * scale));
