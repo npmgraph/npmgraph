@@ -2,7 +2,7 @@ import useDependencyTypes from '../../hooks/useDependencyTypes.ts';
 import { useGlobalState } from '../../lib/GlobalStore.ts';
 import { foreachDownstream, hasDependencies } from '../../lib/graph-util.ts';
 import type Module from '../../lib/Module.ts';
-import { Section } from '../ui/Section.tsx';
+import { CollapsibleSection } from '../ui/Section.tsx';
 import ModuleBundleSize from './ModuleBundleSize.tsx';
 import { SizeBar } from './SizeBar.tsx';
 
@@ -19,7 +19,7 @@ export function ModuleSize({ module }: { module: Module }) {
   }
 
   return (
-    <Section title="Module size">
+    <CollapsibleSection title="Module size">
       <SizeBar
         title="Unpacked size"
         size={unpackedSize}
@@ -32,6 +32,6 @@ export function ModuleSize({ module }: { module: Module }) {
         totalLabel="with dependencies"
       />
       <ModuleBundleSize module={module} />
-    </Section>
+    </CollapsibleSection>
   );
 }
