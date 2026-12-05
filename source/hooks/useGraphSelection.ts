@@ -1,6 +1,6 @@
 import { PARAM_SELECTION } from '../lib/constants.ts';
 import { QueryType, type QueryTypeValue } from '../lib/ModuleCache.ts';
-import useHashParam from './useHashParam.ts';
+import useHashParameter from './useHashParameter.ts';
 
 const selectableQueryTypes = new Set<QueryTypeValue>([
   QueryType.Default,
@@ -19,7 +19,7 @@ export function parseSelection(selection = '') {
 }
 
 export default function useGraphSelection() {
-  const [sel, setSel] = useHashParam(PARAM_SELECTION);
+  const [sel, setSel] = useHashParameter(PARAM_SELECTION);
   const [selectType, selectValue] = parseSelection(sel);
 
   return [

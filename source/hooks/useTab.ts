@@ -6,7 +6,7 @@ import {
   type PaneTypes,
 } from '../lib/constants.ts';
 import { useGlobalState } from '../lib/GlobalStore.ts';
-import useHashParam from './useHashParam.ts';
+import useHashParameter from './useHashParameter.ts';
 import { useIsTightScreen } from './useIsTightScreen.ts';
 import { patchHash } from './useLocation.ts';
 
@@ -26,7 +26,7 @@ function useDefaultTab(): PaneTypes {
 
 // The `tab` hash param stores the user's tab. Without it, the tab follows the default.
 export function useTab() {
-  const [tabParameter] = useHashParam(PARAM_TAB);
+  const [tabParameter] = useHashParameter(PARAM_TAB);
   const [isInfoOpen, setInfoOpen] = useGlobalState('isInfoOpen');
   const isTightScreen = useIsTightScreen();
   const defaultTab = useDefaultTab();

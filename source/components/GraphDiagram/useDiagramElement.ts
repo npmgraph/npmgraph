@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { $$optional, $optional } from 'select-dom';
 import { useActivity } from '../../hooks/useActivity.ts';
 import useAsyncEffect from '../../hooks/useAsyncEffect.ts';
-import useHashParam from '../../hooks/useHashParam.ts';
+import useHashParameter from '../../hooks/useHashParameter.ts';
 import { PARAM_SIZING } from '../../lib/constants.ts';
 import { useGlobalState } from '../../lib/GlobalStore.ts';
 import { composeDOT, type GraphState } from '../../lib/graph-util.ts';
@@ -96,7 +96,7 @@ export default function useDiagramElement(
 ) {
   const activity = useActivity();
   const [graph] = useGlobalState('graph');
-  const [sizing] = useHashParam(PARAM_SIZING);
+  const [sizing] = useHashParameter(PARAM_SIZING);
   // The previous element stays until the new one is ready
   const [diagramElement, setDiagramElement] = useState<SVGSVGElement>();
 

@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type HTMLProps } from 'react';
 import useCustomModuleLinks, {
   DEFAULT_CUSTOM_MODULE_LINKS,
 } from '../../hooks/useCustomModuleLinks.ts';
-import useHashParam from '../../hooks/useHashParam.ts';
+import useHashParameter from '../../hooks/useHashParameter.ts';
 import { parseCommaList } from '../../lib/array-util.ts';
 import { PARAM_DEPENDENCIES, PARAM_SIZING } from '../../lib/constants.ts';
 import { cn } from '../../lib/dom.ts';
@@ -38,8 +38,9 @@ export default function ViewPane(props: HTMLProps<HTMLDivElement>) {
   const customLinksRef = useRef<HTMLTextAreaElement>(null);
   const customLinksId = useId();
   const hasDefaultLinks = customLinks === DEFAULT_CUSTOM_MODULE_LINKS;
-  const [depTypes, setDepTypes] = useHashParam(PARAM_DEPENDENCIES);
-  const [sizing, setSizing] = useHashParam(PARAM_SIZING);
+  const [rawDependencyTypes, setDependencyTypes] =
+    useHashParameter(PARAM_DEPENDENCIES);
+  const [sizing, setSizing] = useHashParameter(PARAM_SIZING);
   const customLinksError = getCustomModuleLinksError(
     customLinks,
     PREVIEW_METADATA,
@@ -49,9 +50,9 @@ export default function ViewPane(props: HTMLProps<HTMLDivElement>) {
     customLinksRef.current?.setCustomValidity(customLinksError);
   }, [customLinksError]);
 
-  const dependencyTypes = parseCommaList(depTypes) as DependencyKey[];
+  const dependencyTypes = parseCommaList(rawDependencyTypes) as DependencyKey[];
 
-  const isIncludeDev = dependencyTypes.includes('devDependencies');
+  const isIncludeDevelopment = dependencyTypes.includes('devDependencies');
   const isIncludePeer = dependencyTypes.includes('peerDependencies');
 
   function setDependencyType(type: DependencyKey, shouldInclude: boolean) {
@@ -63,13 +64,13 @@ export default function ViewPane(props: HTMLProps<HTMLDivElement>) {
       nextTypes.delete(type);
     }
 
-    setDepTypes([...nextTypes].toSorted().join(','));
+    setDependencyTypes([...nextTypes].toSorted().join(','));
   }
 
   return (
     <Pane {...props}>
       <Switch
-        checked={isIncludeDev}
+        checked={isIncludeDevelopment}
         onChange={isChecked => {
           setDependencyType('devDependencies', isChecked);
         }}

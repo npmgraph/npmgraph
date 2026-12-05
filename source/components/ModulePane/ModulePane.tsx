@@ -1,5 +1,5 @@
 import useGraphSelection from '../../hooks/useGraphSelection.ts';
-import useHashParam from '../../hooks/useHashParam.ts';
+import useHashParameter from '../../hooks/useHashParameter.ts';
 import { PARAM_COLORIZE } from '../../lib/constants.ts';
 import { useGlobalState } from '../../lib/GlobalStore.ts';
 import { isRepositorySpec } from '../../lib/module-util.ts';
@@ -46,7 +46,7 @@ function ModuleDetailsPane({
   module,
   ...props
 }: { module: Module } & React.HTMLAttributes<HTMLDivElement>) {
-  const [colorize] = useHashParam(PARAM_COLORIZE);
+  const [colorize] = useHashParameter(PARAM_COLORIZE);
   const pkg = module.package;
   const isShowStatus = !colorize || colorize === OutdatedColorizer.name;
 

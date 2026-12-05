@@ -19,7 +19,7 @@ let iframe: HTMLIFrameElement;
 let errors: string[] = [];
 
 const win = () => iframe.contentWindow!;
-const doc = () => iframe.contentDocument!;
+const frameDocument = () => iframe.contentDocument!;
 const app = () => page.frameLocator(page.elementLocator(iframe));
 
 const node = (module = '') =>
@@ -27,7 +27,7 @@ const node = (module = '') =>
     .getByCSS(`svg g.node${module && `[data-module^="${module}"]`}`)
     .first();
 
-const searchValue = () => $('input#search-field', doc()).value;
+const searchValue = () => $('input#search-field', frameDocument()).value;
 
 const tab = (name: string) => app().getByRole('tab', { name, exact: true });
 
@@ -38,7 +38,7 @@ const toggle = (label: string) =>
 const appears = async (css: string, text?: RegExp) =>
   vi.waitFor(
     () => {
-      const els = $$(css, doc());
+      const els = $$(css, frameDocument());
       expect(
         text ? els.filter(element => text.test(element.textContent)) : els,
       ).not.toHaveLength(0);
@@ -149,8 +149,11 @@ describe('graph', () => {
         setTimeout(resolve, 500);
       });
 
-      const root = $('svg g.node', doc()).getBoundingClientRect();
-      const view = $('.react-transform-wrapper', doc()).getBoundingClientRect();
+      const root = $('svg g.node', frameDocument()).getBoundingClientRect();
+      const view = $(
+        '.react-transform-wrapper',
+        frameDocument(),
+      ).getBoundingClientRect();
       expect(root.left).toBeGreaterThanOrEqual(view.left);
       expect(root.right).toBeLessThanOrEqual(view.right);
     },
@@ -199,7 +202,7 @@ describe('navigation', () => {
     await userEvent.click(app().getByCSS('body'));
     await userEvent.keyboard('/');
     await vi.waitFor(() => {
-      expect(doc().activeElement?.id).toBe('search-field');
+      expect(frameDocument().activeElement?.id).toBe('search-field');
     });
   });
 });
@@ -247,7 +250,10 @@ describe('panes', () => {
   it('opens module pane on node keyboard activation', async () => {
     await goto('?q=debug');
     await nodeAppears('debug@');
-    $<SVGAElement>('svg g.node[data-module^="debug@"] a', doc()).focus();
+    $<SVGAElement>(
+      'svg g.node[data-module^="debug@"] a',
+      frameDocument(),
+    ).focus();
     await userEvent.keyboard('{Enter}');
     await appears('h2', /^debug@/);
   });
@@ -261,9 +267,11 @@ describe('panes', () => {
       await nodeAppears('debug@');
       await userEvent.click(node());
       await appears('h2', /^debug@/);
-      const moduleVersion = $('h2', doc())?.textContent?.trim().slice(6);
+      const moduleVersion = $('h2', frameDocument())
+        ?.textContent?.trim()
+        .slice(6);
       expect(
-        $('a[href^="https://www.npmjs.com/package/debug/"]', doc()),
+        $('a[href^="https://www.npmjs.com/package/debug/"]', frameDocument()),
       ).toBeDefined();
       await userEvent.click(tab('View'));
       // The View pane can take longer than the locator's own wait to render
@@ -271,7 +279,7 @@ describe('panes', () => {
       await userEvent.click(app().getByCSS('details > summary'));
       const textarea = $(
         'textarea[aria-label="Custom link providers for Module tab"]',
-        doc(),
+        frameDocument(),
       );
       const defaultConfig = textarea?.value ?? '';
       expect(defaultConfig).toContain(
@@ -284,7 +292,7 @@ describe('panes', () => {
       );
       const previewButtons = $$(
         '[aria-label="Preview of Module tab link buttons"] a',
-        doc(),
+        frameDocument(),
       );
       expect(previewButtons.map(button => button.textContent)).toEqual([
         'npm',
@@ -304,8 +312,10 @@ describe('panes', () => {
         'invalid row',
       );
       expect(
-        $('textarea[aria-label="Custom link providers for Module tab"]', doc())
-          ?.validationMessage,
+        $(
+          'textarea[aria-label="Custom link providers for Module tab"]',
+          frameDocument(),
+        )?.validationMessage,
       ).toBe(
         'Each non-empty row must contain a label and a valid HTTP(S) URL separated by a comma.',
       );
@@ -316,10 +326,15 @@ describe('panes', () => {
         '',
       );
       expect(
-        $('details > summary', doc())?.parentElement?.hasAttribute('open'),
+        $('details > summary', frameDocument())?.parentElement?.hasAttribute(
+          'open',
+        ),
       ).toBe(true);
-      expect(doc().activeElement).toBe(
-        $('textarea[aria-label="Custom link providers for Module tab"]', doc()),
+      expect(frameDocument().activeElement).toBe(
+        $(
+          'textarea[aria-label="Custom link providers for Module tab"]',
+          frameDocument(),
+        ),
       );
       const customConfig = [
         defaultConfig,
@@ -332,9 +347,10 @@ describe('panes', () => {
         customConfig,
       );
       expect(
-        $$('[aria-label="Preview of Module tab link buttons"] a', doc()).map(
-          button => button.textContent,
-        ),
+        $$(
+          '[aria-label="Preview of Module tab link buttons"] a',
+          frameDocument(),
+        ).map(button => button.textContent),
       ).toContain('npmx');
 
       expect(win().localStorage.getItem('npmgraph-module-link-providers')).toBe(
@@ -343,13 +359,17 @@ describe('panes', () => {
       await userEvent.click(tab('Module'));
       await vi.waitFor(() => {
         expect(
-          $('a[href^="https://npmx.dev/"]', doc())?.getAttribute('href'),
+          $('a[href^="https://npmx.dev/"]', frameDocument())?.getAttribute(
+            'href',
+          ),
         ).toBe(`https://npmx.dev/package/debug@${moduleVersion}`);
       });
       await userEvent.click(tab('View'));
       await appears('details > summary');
       expect(
-        $('details > summary', doc())?.parentElement?.hasAttribute('open'),
+        $('details > summary', frameDocument())?.parentElement?.hasAttribute(
+          'open',
+        ),
       ).toBe(true);
       await userEvent.click(
         app().getByRole('button', { name: 'Reset to defaults' }),
@@ -360,10 +380,12 @@ describe('panes', () => {
       await userEvent.click(tab('Module'));
       await vi.waitFor(() => {
         expect(
-          $('a[href^="https://www.npmjs.com/package/debug/"]', doc()),
+          $('a[href^="https://www.npmjs.com/package/debug/"]', frameDocument()),
         ).toBeDefined();
       });
-      expect($$optional('a[href^="https://npmx.dev/"]', doc())).toHaveLength(0);
+      expect(
+        $$optional('a[href^="https://npmx.dev/"]', frameDocument()),
+      ).toHaveLength(0);
       win().localStorage.removeItem('npmgraph-custom-module-links');
       win().localStorage.removeItem('npmgraph-module-link-providers');
     },
@@ -388,9 +410,9 @@ describe('panes', () => {
       // The graph stays mounted while hidden, so it's a sign the page settled
       await nodeAppears();
       await vi.waitFor(() => {
-        expect($('[role="tab"][aria-selected="true"]', doc()).textContent).toBe(
-          'Report',
-        );
+        expect(
+          $('[role="tab"][aria-selected="true"]', frameDocument()).textContent,
+        ).toBe('Report');
       });
     },
     TIMEOUT,
@@ -399,9 +421,9 @@ describe('panes', () => {
   describe('tab', { timeout: TIMEOUT }, () => {
     const expectTab = async (name: string) =>
       vi.waitFor(() => {
-        expect($('[role="tab"][aria-selected="true"]', doc()).textContent).toBe(
-          name,
-        );
+        expect(
+          $('[role="tab"][aria-selected="true"]', frameDocument()).textContent,
+        ).toBe(name);
       });
 
     it('stays when the search field is focused', async () => {

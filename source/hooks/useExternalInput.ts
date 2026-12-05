@@ -10,14 +10,14 @@ function updateDragOverlay() {
   document.documentElement.classList.toggle(styles.root, dragEnterCounter > 0);
 }
 
-function onDrop(ev: DragEvent) {
+function onDrop(event_: DragEvent) {
   dragEnterCounter = 0;
   updateDragOverlay();
 
-  ev.preventDefault();
+  event_.preventDefault();
 
   // If dropped items aren't files, reject them
-  const dt = ev.dataTransfer;
+  const dt = event_.dataTransfer;
   if (!dt?.items) {
     flashError('Sorry, file dropping is not supported by this browser');
     return;
@@ -49,15 +49,15 @@ function onDrop(ev: DragEvent) {
   void readFile(file);
 }
 
-function onPaste(ev: ClipboardEvent): void {
-  const firstItem = ev.clipboardData?.items[0];
+function onPaste(event_: ClipboardEvent): void {
+  const firstItem = event_.clipboardData?.items[0];
   if (firstItem?.kind === 'file') {
     void readFile(firstItem.getAsFile()!);
-    ev.preventDefault();
+    event_.preventDefault();
     return;
   }
 
-  const text = ev.clipboardData?.getData('text');
+  const text = event_.clipboardData?.getData('text');
   if (!text) {
     return;
   }
@@ -71,7 +71,7 @@ function onPaste(ev: ClipboardEvent): void {
   }
 
   // Let invalid JSON text through when outside the field, so the user can see the error message
-  ev.preventDefault();
+  event_.preventDefault();
   loadPackageJson(text);
 }
 

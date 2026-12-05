@@ -86,10 +86,10 @@ function getDependencyEntries(
     ? module.package.optionalDependencies
     : undefined;
 
-  const depEntries = new Set<DependencyEntry>();
+  const dependencyEntries = new Set<DependencyEntry>();
   for (const type of dependencyTypes) {
-    const deps = module.package[type];
-    if (!deps) {
+    const dependencies = module.package[type];
+    if (!dependencies) {
       continue;
     }
 
@@ -99,7 +99,7 @@ function getDependencyEntries(
     }
 
     // Get entries, adding type to each entry
-    for (const [alias, range] of Object.entries(deps)) {
+    for (const [alias, range] of Object.entries(dependencies)) {
       // optionalDependencies override dependencies with the same name
       if (
         type === 'dependencies' &&
@@ -110,11 +110,11 @@ function getDependencyEntries(
       }
 
       const [name, version] = resolveAlias(alias, range);
-      depEntries.add({ alias, name, version, type });
+      dependencyEntries.add({ alias, name, version, type });
     }
   }
 
-  return depEntries;
+  return dependencyEntries;
 }
 
 /**

@@ -9,13 +9,14 @@ export function PeerDependencyRows({
 }: {
   peerDependencyInfos: PeerDependencyInfo[];
 }) {
-  const peerDepsBySource: Map<string, PeerDependencyInfo[]> = Map.groupBy(
-    peerDependencyInfos,
-    (pdi: PeerDependencyInfo) => pdi.source.key,
-  );
+  const peerDependenciesBySource: Map<string, PeerDependencyInfo[]> =
+    Map.groupBy(
+      peerDependencyInfos,
+      (pdi: PeerDependencyInfo) => pdi.source.key,
+    );
 
-  return [...peerDepsBySource.keys()].toSorted().map(sourceName => {
-    const pdis = peerDepsBySource.get(sourceName)!;
+  return [...peerDependenciesBySource.keys()].toSorted().map(sourceName => {
+    const pdis = peerDependenciesBySource.get(sourceName)!;
 
     return (
       <div key={sourceName} className={styles.source}>
