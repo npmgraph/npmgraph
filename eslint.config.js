@@ -37,7 +37,6 @@ const disabledRules = [
   '@typescript-eslint/no-restricted-types', // null ok
   '@typescript-eslint/strict-boolean-expressions', // Too strict
   'capitalized-comments',
-  'no-console',
   'no-warning-comments',
   'react-doctor/jsx-no-target-blank',
   'react-doctor/no-hydration-branch-on-browser-global', // No server render
@@ -133,6 +132,16 @@ export default defineConfig([
             'JSXAttribute[name.name="className"] > JSXExpressionContainer > TemplateLiteral',
           message:
             'Use cn() from source/lib/dom.ts instead of a template literal',
+        },
+      ],
+
+      'byo/no-console-error': [
+        'error',
+        {
+          selector:
+            'MemberExpression[object.name="console"][property.name="error"]',
+          message:
+            "Use a proper error handling mechanism instead of console.error; throw new Error('Additional info', {cause: error}) if that's the intent, or reportError(error)",
         },
       ],
     },

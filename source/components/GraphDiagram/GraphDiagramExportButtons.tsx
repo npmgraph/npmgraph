@@ -133,7 +133,6 @@ async function copyPng() {
       );
     }
 
-    reportError(error);
     throw new Error('Unable to copy image to clipboard', { cause: error });
   }
 }
