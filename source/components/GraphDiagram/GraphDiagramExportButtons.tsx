@@ -41,9 +41,8 @@ function getDiagramElement(): SVGSVGElement {
 
 // Cloned, so we can tweak it as needed for export, with the app's styles inlined
 function cloneDiagram() {
-  const css = collectCss();
   const style = document.createElement('style');
-  style.textContent = css;
+  style.textContent = collectCss();
 
   const svg = getDiagramElement().cloneNode(true) as SVGSVGElement;
   svg.append(style);
@@ -60,7 +59,7 @@ function getTemporarySvgUrl(svg: SVGSVGElement): string {
   const url = URL.createObjectURL(toSvgBlob(svg));
   setTimeout(() => {
     URL.revokeObjectURL(url);
-  }, 0);
+  }, 1000);
   return url;
 }
 
@@ -79,10 +78,8 @@ async function rasterize(
   width: number,
   height: number,
 ): Promise<Blob> {
-  const url = getTemporarySvgUrl(svg);
-
-  const image = new Image();
-  image.src = url;
+  const image = new Image(width, height);
+  image.src = getTemporarySvgUrl(svg);
   await image.decode();
 
   const canvas = new OffscreenCanvas(width, height);
@@ -93,16 +90,20 @@ async function rasterize(
 // Starts rendering and returns right away, so `write()` can be called synchronously
 function renderPng(): { blob: Promise<Blob>; isCapped: boolean } {
   const svg = cloneDiagram();
-  const viewBox = svg?.viewBox.baseVal;
+  const { width: viewBoxWidth, height: viewBoxHeight } =
+    svg.viewBox.baseVal;
 
-  if (!svg || !viewBox?.width || !viewBox.height) {
+  if (!viewBoxWidth || !viewBoxHeight) {
     throw new Error('No viewBox');
   }
 
-  const maxScale = Math.sqrt(MAX_PNG_PIXELS / (viewBox.width * viewBox.height));
+  const maxScale = Math.sqrt(
+    MAX_PNG_PIXELS / (viewBoxWidth * viewBoxHeight),
+  );
   const scale = Math.min(PNG_SCALE, maxScale);
-  const width = Math.max(1, Math.floor(viewBox.width * scale));
-  const height = Math.max(1, Math.floor(viewBox.height * scale));
+
+  const width = Math.max(1, Math.floor(viewBoxWidth * scale));
+  const height = Math.max(1, Math.floor(viewBoxHeight * scale));
 
   return {
     // eslint-disable-next-line unicorn/prefer-await -- It's fine
