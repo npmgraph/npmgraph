@@ -35,7 +35,7 @@ const disabledRules = [
   '@typescript-eslint/naming-convention', // I don't see this happening
   '@typescript-eslint/no-empty-function', // No reason to enforce this
   'import-x/order', // Handled by prettier-plugin-sort-imports
-  '@typescript-eslint/no-restricted-types', // null ok
+  '@typescript-eslint/no-restricted-types', // TODO: drop exception after https://github.com/xojs/eslint-config-xo/issues/138
   '@typescript-eslint/strict-boolean-expressions', // Too strict
   'capitalized-comments',
   'no-warning-comments',
