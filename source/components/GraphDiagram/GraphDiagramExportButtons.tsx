@@ -11,9 +11,9 @@ import { Button, ButtonGroup } from '../Button.tsx';
 import { ButtonFeedback, useFeedback } from '../ui/ButtonFeedback.tsx';
 
 export default function GraphDiagramExportButtons({
-  graphRef,
+  diagramElement,
 }: {
-  graphRef: React.RefObject<SVGSVGElement>;
+  diagramElement: SVGSVGElement;
 }) {
   const [graph] = useGlobalState('graph');
   const [query] = useQuery();
@@ -32,7 +32,7 @@ export default function GraphDiagramExportButtons({
                 : 'npm Dependency Diagrams';
 
             downloadUrl(
-              getTemporarySvgUrl(cloneDiagram(graphRef.current)),
+              getTemporarySvgUrl(cloneDiagram(diagramElement)),
               title.replaceAll(/\W+/gv, '_') + '_dependencies.svg',
             );
           }}
@@ -48,7 +48,7 @@ export default function GraphDiagramExportButtons({
                 title="Copy graph as PNG"
                 onClick={() => {
                   setIsCopying(false);
-                  void runWithFeedback(async () => copyPng(graphRef.current));
+                  void runWithFeedback(async () => copyPng(diagramElement));
                 }}
               >
                 <PngIcon />
@@ -130,7 +130,7 @@ async function rasterize(
   await image.decode();
 
   const canvas = new OffscreenCanvas(width, height);
-  canvas.getContext('2d')!.drawImage(image, 0, 0);
+  canvas.getContext('2d')!.drawImage(image, 0, 0, width, height);
   return canvas.convertToBlob({ type: 'image/png' });
 }
 
