@@ -3,7 +3,7 @@ import CopyIcon from 'octicons-plain-react/Copy';
 import DownloadIcon from 'octicons-plain-react/Download';
 import MarkdownIcon from 'octicons-plain-react/Markdown';
 import { useState } from 'react';
-import { $optional } from 'select-dom';
+import { $ } from 'select-dom';
 import { useQuery } from '../../hooks/useQuery.ts';
 import PngIcon from '../../images/icons/png.svg?react';
 import { useGlobalState } from '../../lib/GlobalStore.ts';
@@ -12,10 +12,8 @@ import { Button, ButtonGroup } from '../Button.tsx';
 import { ButtonFeedback, useFeedback } from '../ui/ButtonFeedback.tsx';
 import * as graphStyles from './GraphDiagram.module.scss';
 
-type DownloadExtension = 'svg' | 'png';
-
-function getDiagramElement() {
-  return $optional<SVGSVGElement>(`.${graphStyles.graphDiagram}`);
+function getDiagramElement(): SVGSVGElement {
+  return $(`svg.${graphStyles.graphDiagram}`);
 }
 
 export default function GraphDiagramExportButtons() {
@@ -30,7 +28,15 @@ export default function GraphDiagramExportButtons() {
         <Button
           title="Download graph as SVG"
           onClick={() => {
-            downloadSvg(query);
+            const title =
+              query.length > 0
+                ? `Dependencies for ${query.join(', ')}`
+                : 'npm Dependency Diagrams';
+
+            downloadUrl(
+              getTemporarySvgUrl(cloneDiagram()),
+              title.replaceAll(/\W+/gv, '_') + '_dependencies.svg',
+            );
           }}
         >
           <DownloadIcon />
@@ -88,85 +94,91 @@ export default function GraphDiagramExportButtons() {
 const MAX_PNG_PIXELS = 8_000_000;
 const PNG_SCALE = 2;
 
-// Starts rendering and returns right away, so `write()` can be called synchronously
-function renderPng(): { blob: Promise<Blob>; isCapped: boolean } {
-  const svg = getDiagramElement()?.cloneNode(true) as SVGSVGElement | undefined;
-  const vb = svg?.getAttribute('viewBox')?.split(' ');
+// Collects rules from all readable stylesheets (<link> in production, <style>
+// in dev) so the theme variables survive outside the document
+function collectCss() {
+  const cssTexts: string[] = [];
 
-  if (!svg || !vb) {
-    throw new Error('No viewBox');
+  for (const sheet of document.styleSheets) {
+    try {
+      for (const rule of sheet.cssRules) {
+        if (!(rule instanceof CSSMediaRule)) {
+          cssTexts.push(rule.cssText);
+        }
+      }
+    } catch {
+      // Cross-origin sheets (e.g. Google Fonts) can't be read
+    }
   }
 
-  const styleElement = cloneStyleElement();
-  if (styleElement) {
-    svg.append(styleElement);
-  }
+  return cssTexts.join('\n');
+}
 
-  const width = Number(vb[2]);
-  const height = Number(vb[3]);
-  // Safari can fail to rasterize SVGs lacking explicit pixel dimensions
-  svg.setAttribute('width', String(width));
-  svg.setAttribute('height', String(height));
-  const maxScale = Math.sqrt(MAX_PNG_PIXELS / (width * height));
-  const isCapped = PNG_SCALE > maxScale;
-  const scale = isCapped ? maxScale : PNG_SCALE;
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.max(1, Math.floor(width * scale));
-  canvas.height = Math.max(1, Math.floor(height * scale));
+// Cloned, so we can tweak it as needed for export, with the app's styles inlined
+function cloneDiagram() {
+  const css = collectCss();
+  const style = document.createElement('style');
+  style.textContent = css;
 
-  return { blob: rasterize(svg, canvas), isCapped };
+  const svg = getDiagramElement().cloneNode(true) as SVGSVGElement;
+  svg.append(style);
+  return svg;
+}
+
+function toSvgBlob(svg: SVGSVGElement) {
+  return new Blob([new XMLSerializer().serializeToString(svg)], {
+    type: 'image/svg+xml',
+  });
 }
 
 async function rasterize(
   svg: SVGSVGElement,
-  canvas: HTMLCanvasElement,
+  width: number,
+  height: number,
 ): Promise<Blob> {
-  const img = new Image();
-  const svgBlob = new Blob([new XMLSerializer().serializeToString(svg)], {
-    type: 'image/svg+xml;charset=utf-8',
-  });
-  // eslint-disable-next-line react-doctor/no-create-object-url-without-revoke -- Revoked in the `finally` block below
-  const url = URL.createObjectURL(svgBlob);
+  const url = getTemporarySvgUrl(svg);
 
-  try {
-    await new Promise(resolve => {
-      img.addEventListener('load', resolve, { once: true });
-      img.addEventListener('error', resolve, { once: true });
-      img.src = url;
-    });
+  const image = new Image();
+  image.src = url;
+  await image.decode();
 
-    if (img.naturalWidth === 0) {
-      throw new Error('Failed to render PNG');
-    }
+  const canvas = new OffscreenCanvas(width, height);
+  canvas.getContext('2d')!.drawImage(image, 0, 0);
+  return canvas.convertToBlob({ type: 'image/png' });
+}
 
-    canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise<Blob | null>(resolve => {
-      canvas.toBlob(resolve, 'image/png');
-    });
-    if (!blob) {
-      throw new Error('Failed to render PNG');
-    }
+// Starts rendering and returns right away, so `write()` can be called synchronously
+function renderPng(): { blob: Promise<Blob>; isCapped: boolean } {
+  const svg = cloneDiagram();
+  const viewBox = svg?.viewBox.baseVal;
 
-    return blob;
-  } catch (error) {
-    // Surface render failures; browsers otherwise report them as a generic NotAllowedError
-    console.error('PNG render failed', error);
-    throw error;
-  } finally {
-    URL.revokeObjectURL(url);
+  if (!svg || !viewBox?.width || !viewBox.height) {
+    throw new Error('No viewBox');
   }
+
+  const maxScale = Math.sqrt(MAX_PNG_PIXELS / (viewBox.width * viewBox.height));
+  const scale = Math.min(PNG_SCALE, maxScale);
+  const width = Math.max(1, Math.floor(viewBox.width * scale));
+  const height = Math.max(1, Math.floor(viewBox.height * scale));
+
+  return {
+    // eslint-disable-next-line unicorn/prefer-await -- It's fine
+    blob: rasterize(svg, width, height).catch((error: unknown) => {
+      // Surface render failures; browsers otherwise report them as a generic NotAllowedError
+      throw new Error('Failed to render PNG', { cause: error });
+    }),
+    isCapped: PNG_SCALE > maxScale,
+  };
 }
 
 async function copyPng() {
   try {
-    // write() (below) needs to be called synchronously so Safari still sees the
+    // write() needs to be called synchronously so Safari still sees the
     // click's user activation.  Hence, we don't await here but, rather, pass a
     // promise to ClipboardItem, below
     const { blob, isCapped } = renderPng();
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-    return isCapped
-      ? 'Graph image copied to clipboard (scaled down to 8 megapixels)'
-      : 'Graph image copied to clipboard';
+    return `Graph image copied to clipboard${isCapped ? ` (scaled down to ${MAX_PNG_PIXELS / 1e6} megapixels)` : ''}`;
   } catch (error) {
     if (
       error instanceof DOMException &&
@@ -185,69 +197,20 @@ async function copyPng() {
   }
 }
 
-function downloadSvg(query: string[]) {
-  // Get svg DOM (cloned, so we can tweak as needed for SVG export)
-  const svg = getDiagramElement()?.cloneNode(true) as SVGSVGElement | undefined;
-  if (!svg) {
-    return;
-  }
-
-  // Inline the app's styles for export
-  const styleElement = cloneStyleElement();
-  if (styleElement) {
-    svg.append(styleElement);
-  }
-
-  const svgData = new XMLSerializer().serializeToString(svg);
-  const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
-  const svgUrl = URL.createObjectURL(svgBlob);
-  generateLinkToDownload('svg', svgUrl, query);
+function getTemporarySvgUrl(svg: SVGSVGElement): string {
+  const url = URL.createObjectURL(toSvgBlob(svg));
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+  }, 0);
+  return url;
 }
 
-// Collects rules from all readable stylesheets (<link> in production, <style>
-// in dev) so the theme variables survive outside the document
-function cloneStyleElement() {
-  const cssTexts: string[] = [];
-
-  for (const sheet of document.styleSheets) {
-    try {
-      for (const rule of sheet.cssRules) {
-        // eslint-disable-next-line @typescript-eslint/no-deprecated -- Still works
-        if (rule.type !== CSSRule.MEDIA_RULE) {
-          cssTexts.push(rule.cssText);
-        }
-      }
-    } catch {
-      // Cross-origin sheets (e.g. Google Fonts) can't be read
-    }
-  }
-
-  if (cssTexts.length === 0) {
-    return null;
-  }
-
-  const styleElement = document.createElement('style');
-  styleElement.textContent = cssTexts.join('\n');
-  return styleElement;
-}
-
-function generateLinkToDownload(
-  extension: DownloadExtension,
-  link: string,
-  query: string[],
-) {
-  const title =
-    query.length > 0
-      ? `Dependencies for ${query.join(', ')}`
-      : 'npm Dependency Diagrams';
-  const name = title.replaceAll(/\W+/gv, '_');
-  const downloadLink = document.createElement('a');
-  downloadLink.href = link;
-  downloadLink.download = `${name}_dependencies.${extension}`;
-  downloadLink.click();
-  if (link.startsWith('blob:')) {
-    setTimeout(() => {
-      URL.revokeObjectURL(link);
-    }, 1000);
-  }
+function downloadUrl(url: string, filename: string) {
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.click();
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+  }, 0);
 }
