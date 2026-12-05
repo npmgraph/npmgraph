@@ -27,9 +27,7 @@ export default function GraphDiagramExportButtons({
           title="Download graph as SVG"
           onClick={() => {
             const url = getTemporarySvgUrl(cloneDiagram(diagramElement));
-            const title = `Dependencies for ${query.join(', ')}`
-              .replaceAll(/\W+/gv, '_')
-              .concat('_dependencies.svg');
+            const title = `Dependencies for ${query.join(', ')}_dependencies.svg`;
             downloadUrl(url, title);
           }}
         >
@@ -198,7 +196,8 @@ function collectCss() {
 function downloadUrl(url: string, filename: string) {
   const link = document.createElement('a');
   link.href = url;
-  link.download = filename;
+  // Safe for any file system, except for the extension
+  link.download = filename.replaceAll(/(?:[^\w.]|\.(?=.*\.))+/gv, '_');
   link.click();
   setTimeout(() => {
     URL.revokeObjectURL(url);
