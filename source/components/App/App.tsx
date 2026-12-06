@@ -55,8 +55,7 @@ export default function App() {
     );
   }
 
-  // On mobile the graph is a tab. It stays mounted when hidden, otherwise
-  // it'd be laid out again every time the user comes back to it.
+  // On mobile the graph is a tab. It stays mounted when hidden, otherwise it'd be laid out again every time the user comes back to it.
   const isGraphHidden = isReportOnly || (isTightScreen && !isGraphVisible);
 
   return (

@@ -6,9 +6,7 @@ export type BundlePhobiaData = {
     type: string;
   }>;
   dependencyCount: number;
-  // dependencySizes may be undefined, but making it optional here causes TS to
-  // complain when trying to pick it's type of this structure with
-  // `BundlePhobiaData['dependencySizes'][number]`.
+  // dependencySizes may be undefined, but making it optional here causes TS to complain when trying to pick it's type of this structure with `BundlePhobiaData['dependencySizes'][number]`.
   dependencySizes: Array<{ approximateSize: number; name: string }>;
   description: string;
   gzip: number;

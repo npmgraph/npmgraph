@@ -26,8 +26,7 @@ export function patchLocation(
 
   Object.freeze(url);
 
-  // Nothing is going to change (e.g. querying the same module twice), so make
-  // sure there's some feedback
+  // Nothing is going to change (e.g. querying the same module twice), so make sure there's some feedback
   if (isInput && url.href === location.href) {
     getActivity()?.startFor('Loading');
   }

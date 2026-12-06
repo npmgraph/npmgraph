@@ -117,10 +117,7 @@ function getDependencyEntries(
   return dependencyEntries;
 }
 
-/**
-Whether a module has dependencies of its own, which is independent from
-whether they are currently shown (e.g. a collapsed module shows none).
-*/
+/** Whether a module has dependencies of its own, which is independent from whether they are currently shown (e.g. a collapsed module shows none). */
 export function hasDependencies(
   module: Module,
   dependencyTypes: Set<DependencyKey>,
@@ -161,7 +158,7 @@ export async function getGraphForQuery(
       throw new Error('Undefined module');
     }
 
-    // Array?  Apply to each element
+    // Array? Apply to each element
     if (Array.isArray(module)) {
       await Promise.all(
         module.map(async m =>
@@ -423,11 +420,8 @@ export function composeDOT({
       fontsize *= Math.max(1, Math.log10(unpackedSize) - 2);
     }
 
-    // A node is "peer-only" when it exists solely because of peer dependency
-    // edges (no regular dependency pulls it in).  Give it a dashed border to
-    // make it visually distinct from hard dependencies.
-    // Root nodes (level === 0) are always explicitly queried, so they never
-    // get a dashed border even if a peer dep edge also points to them.
+    // A node is "peer-only" when it exists solely because of peer dependency edges (no regular dependency pulls it in). Give it a dashed border to make it visually distinct from hard dependencies.
+    // Root nodes (level === 0) are always explicitly queried, so they never get a dashed border even if a peer dep edge also points to them.
     const isPeerOnly =
       level !== 0 &&
       upstream.size > 0 &&
@@ -583,8 +577,7 @@ export function gatherSelectionInfo(
   selectedModules: IterableIterator<Module>,
   shouldIncludeRelated = true,
 ) {
-  // Gather *string* identifiers used to identify the various DOM elements that
-  // represent the selection
+  // Gather *string* identifiers used to identify the various DOM elements that represent the selection
   const selectedKeys = new Set<string>();
   const upstreamEdgeKeys = new Set<string>();
   const upstreamModuleKeys = new Set<string>();

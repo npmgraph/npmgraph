@@ -4,8 +4,7 @@ import * as styles from './ButtonFeedback.module.css';
 
 type Feedback = { message: string; error?: unknown };
 
-// Feedback that clears itself after a few seconds. `run` shows the message the
-// callback returns, or the message of the error it throws
+// Feedback that clears itself after a few seconds. `run` shows the message the callback returns, or the message of the error it throws
 export function useFeedback() {
   const [feedback, setFeedback] = useState<Feedback>();
 

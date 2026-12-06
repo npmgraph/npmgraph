@@ -45,10 +45,7 @@ type Release = {
 
 type Scale = (v: number) => number;
 
-/**
-Until a package reaches 1.0.0, its 0.x.0 releases are the breaking ones, so
-they're plotted like majors, but as minors (labelled "•1", "•2", etc.)
-*/
+/** Until a package reaches 1.0.0, its 0.x.0 releases are the breaking ones, so they're plotted like majors, but as minors (labelled "•1", "•2", etc.) */
 function hasOnlyZeroMajors(releases: Release[]) {
   return releases.every(r => r.semver.major === 0);
 }
