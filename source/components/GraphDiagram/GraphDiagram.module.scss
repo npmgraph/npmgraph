@@ -13,6 +13,8 @@
   display: flex;
   flex: 1;
   min-width: 0;
+  /* Pinching zooms the graph, not the page */
+  touch-action: pan-x pan-y;
 
   /* Elsewhere the graph scrolls and can be dragged. It's focusable for the keyboard controls, */
   /* but the browser treats it as :focus-visible when clicked, so :focus is all we can use */

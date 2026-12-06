@@ -7,7 +7,7 @@ import {
   type ReactNode,
   type Ref,
 } from 'react';
-import { $optional } from 'select-dom';
+import { $, $optional } from 'select-dom';
 import { cn } from '../../lib/dom.ts';
 import * as appStyles from '../App/App.module.scss';
 import * as styles from './GraphDiagram.module.scss';
@@ -41,6 +41,17 @@ function getGraphScroller(wrapper: HTMLElement, isTight: boolean) {
   return isTight ? document.documentElement : wrapper;
 }
 
+// Pinching the graph must not zoom the page too, which the rest of the time can be zoomed
+function lockPageZoom() {
+  const meta = $('meta[name="viewport"]');
+  const original = meta.content;
+  const scale = window.visualViewport?.scale ?? 1;
+  meta.content = `${original}, minimum-scale=${scale}, maximum-scale=${scale}`;
+  return () => {
+    meta.content = original;
+  };
+}
+
 // Dragging with the mouse scrolls the graph, touch and trackpads scroll natively
 function pan(event: PointerEvent<HTMLElement>) {
   if (event.pointerType !== 'mouse' || event.button !== 0) {
@@ -69,9 +80,9 @@ function pan(event: PointerEvent<HTMLElement>) {
 }
 
 /**
-Tight screens scroll the page natively below the sticky header, the rest scroll this element.
-Only the pinch gesture (touch or trackpad) and dragging with the mouse are handled here.
-The ref implements the controls that the viewport helpers use.
+Shows its children at a scale inside a natively scrollable area: the page below the sticky header on tight screens, otherwise this element.
+It sizes that area to the scaled children and handles pinching (touch or trackpad) and dragging with the mouse.
+The ref exposes the viewport controls (position, scale, fit) that the zoom buttons and the graph use.
 */
 export default function NativeViewport({
   ref,
@@ -93,6 +104,7 @@ export default function NativeViewport({
   const sizerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const scaleRef = useRef(1);
+  const unlockPageZoomRef = useRef<() => void>(undefined);
 
   // Effect: Keep the page in sync with the size of the graph
   useEffect(() => {
@@ -107,6 +119,7 @@ export default function NativeViewport({
       document.documentElement.style.removeProperty('--graph-width');
       // In case it unmounts while pinching
       document.documentElement.style.removeProperty('overflow');
+      unlockPageZoomRef.current?.();
     };
   }, [isTight]);
 
@@ -221,6 +234,7 @@ export default function NativeViewport({
         const isTouch = event.type.startsWith('touch');
         if (isTouch) {
           scroller.style.overflow = 'hidden';
+          unlockPageZoomRef.current = lockPageZoom();
         }
 
         // The point of the graph between the fingers has to stay there
@@ -244,6 +258,8 @@ export default function NativeViewport({
       if (last) {
         if (start.isTouch) {
           scroller.style.removeProperty('overflow');
+          unlockPageZoomRef.current?.();
+          unlockPageZoomRef.current = undefined;
         }
 
         scaleRef.current = scale;
