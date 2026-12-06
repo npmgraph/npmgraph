@@ -46,12 +46,9 @@ export function isOverrides(value: unknown): value is Overrides {
 }
 
 /**
-Returns the overridden version for a dependency, if one is defined in the
-current overrides context as a string. Returns undefined if no override
-applies (or if the override is a nested object rather than a version string).
+Returns the overridden version for a dependency, if one is defined in the current overrides context as a string. Returns undefined if no override applies (or if the override is a nested object rather than a version string).
 
-Keys can include a range (e.g. `{ "foo@^1": "1.2.3" }`), which only applies to
-dependencies whose `spec` intersects that range.
+Keys can include a range (e.g. `{ "foo@^1": "1.2.3" }`), which only applies to dependencies whose `spec` intersects that range.
 */
 export function getVersionOverride(
   overrides: Overrides,
@@ -72,10 +69,7 @@ export function getVersionOverride(
   return undefined;
 }
 
-/**
-Replaces `$name` references with the spec that the root package has for that
-dependency. References to unknown dependencies are dropped.
-*/
+/** Replaces `$name` references with the spec that the root package has for that dependency. References to unknown dependencies are dropped. */
 export function resolveOverrideRefs(
   overrides: Overrides,
   rootSpecs: Record<string, string | undefined>,
@@ -97,12 +91,9 @@ export function resolveOverrideRefs(
 }
 
 /**
-Computes the effective overrides context for a child package named `childName`
-given the current overrides context and the root overrides.
+Computes the effective overrides context for a child package named `childName` given the current overrides context and the root overrides.
 
-Root-level string overrides (e.g. `{ "foo": "1.0.0" }`) are applied
-throughout the entire tree. Nested object overrides (e.g. `{ "parent": { "foo":
-"1.0.0" } }`) apply to that parent's whole subtree.
+Root-level string overrides (e.g. `{ "foo": "1.0.0" }`) are applied throughout the entire tree. Nested object overrides (e.g. `{ "parent": { "foo": "1.0.0" } }`) apply to that parent's whole subtree.
 */
 export function getChildOverrides(
   currentOverrides: Overrides,
@@ -110,8 +101,7 @@ export function getChildOverrides(
   childName: string,
   childSpec?: string,
 ): Overrides {
-  // Collect string overrides: the root ones apply everywhere in the tree, and the
-  // current ones (from a parent's nested overrides) apply to the whole subtree
+  // Collect string overrides: the root ones apply everywhere in the tree, and the current ones (from a parent's nested overrides) apply to the whole subtree
   const stringOverrides: Overrides = {};
   for (const [key, value] of Object.entries({
     ...rootOverrides,

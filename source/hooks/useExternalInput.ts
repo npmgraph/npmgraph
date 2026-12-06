@@ -81,8 +81,7 @@ function onDragOver(event: DragEvent) {
   event.preventDefault();
 }
 
-// Show overlay. `dragenter` is fired repeatedly for any random element that we glide over,
-// not just on `globalThis`, so we need to keep track of how many nested elements we're inside
+// Show overlay. `dragenter` is fired repeatedly for any random element that we glide over, not just on `globalThis`, so we need to keep track of how many nested elements we're inside
 function onDragEnter() {
   dragEnterCounter++;
   updateDragOverlay();

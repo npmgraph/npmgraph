@@ -93,8 +93,7 @@ function detectPackageType(pkg: PackageJSON) {
   return _detectExports(pkg['exports'], pkgType);
 }
 
-// The presence of .mjs, .mts, .cjs, or .cts files is a strong indicator of
-// the module type
+// The presence of .mjs, .mts, .cjs, or .cts files is a strong indicator of the module type
 function detectFile(file: string, pkgType: PackageModuleType) {
   if (isESMFile(file)) {
     pkgType.esm = true;
@@ -105,8 +104,7 @@ function detectFile(file: string, pkgType: PackageModuleType) {
   }
 }
 
-// Infer dual support if there's an explicit import or require in combination
-// with a default export
+// Infer dual support if there's an explicit import or require in combination with a default export
 function detectConditions(exports: object, pkgType: PackageModuleType) {
   const defaultValue = 'default' in exports && exports.default;
   const hasImport = 'import' in exports && Boolean(exports.import);
