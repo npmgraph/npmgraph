@@ -162,7 +162,7 @@ describe('graph', () => {
       });
 
       const root = $('svg g.node').getBoundingClientRect();
-      const view = $('.react-transform-wrapper').getBoundingClientRect();
+      const view = $('[class*="nativeViewport"]').getBoundingClientRect();
       expect(root.left).toBeGreaterThanOrEqual(view.left);
       expect(root.right).toBeLessThanOrEqual(view.right);
     },

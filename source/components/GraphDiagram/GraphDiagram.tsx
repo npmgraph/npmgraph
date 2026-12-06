@@ -9,16 +9,12 @@ import {
   useState,
 } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
-import {
-  TransformComponent,
-  TransformWrapper,
-  type ReactZoomPanPinchContentRef,
-} from 'react-zoom-pan-pinch';
 import { $, $$optional } from 'select-dom';
 import useAsyncEffect from '../../hooks/useAsyncEffect.ts';
 import useCollapse from '../../hooks/useCollapse.ts';
 import useGraphSelection from '../../hooks/useGraphSelection.ts';
 import useHashParameter from '../../hooks/useHashParameter.ts';
+import { useIsTightScreen } from '../../hooks/useIsTightScreen.ts';
 import useOnEsc from '../../hooks/useOnEsc.ts';
 import usePrevious from '../../hooks/usePrevious.ts';
 import { useQuery } from '../../hooks/useQuery.ts';
@@ -42,13 +38,19 @@ import type { SimpleColorizer } from '../colorizers/types.ts';
 import ErrorFallback from '../ErrorFallback.tsx';
 import * as styles from './GraphDiagram.module.scss';
 import GraphDiagramExportButtons from './GraphDiagramExportButtons.tsx';
-import { GraphDiagramZoomButtons } from './GraphDiagramZoomButtons.tsx';
+import NativeViewport from './NativeViewport.tsx';
 import useDiagramElement from './useDiagramElement.ts';
 import useGraphClick from './useGraphClick.ts';
 import useLoadGraph from './useLoadGraph.ts';
-import { clampPosition, getFitScale } from './viewport-util.ts';
+import {
+  clampPosition,
+  getFitScale,
+  zoomAroundCenter,
+  type Viewport,
+} from './viewport-util.ts';
+import { ZoomButtons } from './ZoomButtons.tsx';
 
-const isTouchscreen = globalThis.matchMedia('(pointer: coarse)').matches;
+const MAX_SCALE = 4;
 const idSeen = new Set<unknown>();
 
 export default function GraphDiagram() {
@@ -73,6 +75,7 @@ function GraphDiagramInner() {
   const [query] = useQuery();
   const [collapse] = useCollapse();
   const [colorize] = useHashParameter(PARAM_COLORIZE);
+  const isTightScreen = useIsTightScreen();
 
   const handleGraphClick = useGraphClick();
 
@@ -82,10 +85,10 @@ function GraphDiagramInner() {
     query.length > 0 &&
     query.every(key => graph.failedEntryModules.has(key));
 
-  const transformRef = useRef<ReactZoomPanPinchContentRef>(null);
+  const transformRef = useRef<Viewport>(null);
   const [minScale, setMinScale] = useState(0.05);
-  // Position of the graph when the pointer went down, to tell a click from a drag.
-  // The library's panning callbacks aren't used for this because they don't always come in pairs (e.g. trackpad panning never calls onPanningStop).
+  const [scale, setScale] = useState(1);
+  // Position of the graph when the pointer went down, to tell a click from a drag
   const pointerDownPositionRef = useRef<[number, number]>(undefined);
 
   // Filter for which modules should be shown / collapsed in the graph
@@ -150,7 +153,8 @@ function GraphDiagramInner() {
     return () => {
       observer.disconnect();
     };
-  }, []);
+    // `isTightScreen` swaps what is observed
+  }, [transformRef, isTightScreen]);
 
   const selectedModules = useMemo(
     () =>
@@ -173,7 +177,14 @@ function GraphDiagramInner() {
       // Filtering highlights only the matches, not their dependencies
       shouldIncludeRelated: selectType !== QueryType.Search,
     });
-  }, [diagramElement, graph, selectedModules, previousSelection, selectType]);
+  }, [
+    diagramElement,
+    graph,
+    selectedModules,
+    previousSelection,
+    selectType,
+    transformRef,
+  ]);
 
   // Effect: Colorize nodes
   // A newer run replaces this one, so its late results must not be applied
@@ -191,82 +202,78 @@ function GraphDiagramInner() {
     setGraphSelection(QueryType.Default, '');
   });
 
+  const graphElement = <div ref={graphRef} className={styles.graph} />;
+
   return (
-    <TransformWrapper
-      ref={transformRef}
-      minScale={minScale}
-      maxScale={4}
-      zoomAnimation={{ size: 0 }}
-      doubleClick={{ disabled: true }}
-      wheel={{
-        wheelDisabled: true,
-        step: 0.01,
+    // eslint-disable-next-line react-doctor/no-static-element-interactions, react-doctor/click-events-have-key-events -- The links inside the nodes are natively focusable and clickable with the keyboard
+    <div
+      className={styles.root}
+      onPointerDown={
+        // Scrolling natively never ends in a click, and touching should stay cheap
+        isTightScreen
+          ? undefined
+          : () => {
+              const { positionX, positionY } =
+                transformRef.current?.instance.state ?? {};
+              pointerDownPositionRef.current =
+                positionX === undefined || positionY === undefined
+                  ? undefined
+                  : [positionX, positionY];
+            }
+      }
+      onDragStart={event => {
+        // Dragging a node or link would start the browser's drag and drop
+        event.preventDefault();
       }}
-      trackPadPanning={{
-        disabled: false,
-        velocityDisabled: true,
-      }}
-      keyboard={{ disabled: false }}
-      panning={{
-        // Without this it becomes a bit difficult to click on the nodes, panning starts if you move by 1px and it prevents the default.
-        // On touch screens nodes cover most of the graph, so they must pan.
-        excluded: isTouchscreen ? [] : ['node'],
+      onClick={event => {
+        const start = pointerDownPositionRef.current;
+        pointerDownPositionRef.current = undefined;
+        const state = transformRef.current?.instance.state;
+
+        // A drag can end on a node or link, which shouldn't be selected or followed
+        if (
+          start &&
+          state &&
+          Math.hypot(state.positionX - start[0], state.positionY - start[1]) > 5
+        ) {
+          event.preventDefault();
+          return;
+        }
+
+        handleGraphClick(event);
       }}
     >
-      {/* eslint-disable-next-line react-doctor/no-static-element-interactions, react-doctor/click-events-have-key-events -- The links inside the nodes are natively focusable and clickable with the keyboard */}
-      <div
-        className={styles.root}
-        onPointerDown={() => {
-          const { positionX, positionY } =
-            transformRef.current?.instance.state ?? {};
-          pointerDownPositionRef.current =
-            positionX === undefined || positionY === undefined
-              ? undefined
-              : [positionX, positionY];
-        }}
-        onDragStart={event => {
-          // Dragging a node or link would start the browser's drag and drop
-          event.preventDefault();
-        }}
-        onClick={event => {
-          const start = pointerDownPositionRef.current;
-          pointerDownPositionRef.current = undefined;
-          const state = transformRef.current?.instance.state;
-
-          // A drag can end on a node or link, which shouldn't be selected or followed
-          if (
-            start &&
-            state &&
-            Math.hypot(state.positionX - start[0], state.positionY - start[1]) >
-              5
-          ) {
-            event.preventDefault();
-            return;
-          }
-
-          handleGraphClick(event);
-        }}
+      {isNotFound ? (
+        <div className={styles.notFound}>
+          <NotFoundCat width={110} role="img" aria-label="Module not found" />
+        </div>
+      ) : (
+        <div className={styles.graphControls}>
+          <ZoomButtons
+            fitScale={minScale}
+            scale={scale}
+            onActualSize={() => {
+              zoomAroundCenter(transformRef.current, 1);
+            }}
+            onFit={() => {
+              void transformRef.current?.fitToView({ maxScale: 1 });
+            }}
+          />
+          {diagramElement && (
+            <GraphDiagramExportButtons diagramElement={diagramElement} />
+          )}
+        </div>
+      )}
+      <NativeViewport
+        ref={transformRef}
+        isTight={isTightScreen}
+        minScale={minScale}
+        maxScale={MAX_SCALE}
+        onScaleChange={setScale}
       >
-        {isNotFound ? (
-          <div className={styles.notFound}>
-            <NotFoundCat width={110} role="img" aria-label="Module not found" />
-          </div>
-        ) : (
-          <div className={styles.graphControls}>
-            <GraphDiagramZoomButtons fitScale={minScale} />
-            {diagramElement && (
-              <GraphDiagramExportButtons diagramElement={diagramElement} />
-            )}
-          </div>
-        )}
-        <TransformComponent
-          wrapperClass={styles.viewport}
-          wrapperStyle={{ width: '100%', height: '100%' }}
-        >
-          <div ref={graphRef} className={styles.graph} />
-        </TransformComponent>
-      </div>
-    </TransformWrapper>
+        {graphElement}
+      </NativeViewport>
+    </div>
   );
 }
 
@@ -291,7 +298,7 @@ function logUpdate(name: string, value: unknown) {
 
 function scrollGraphIntoView(
   element: Element | undefined,
-  transform: ReactZoomPanPinchContentRef | null,
+  transform: Viewport | null,
   animationTime = 0,
 ) {
   const wrapper = transform?.instance.wrapperComponent;
@@ -366,7 +373,7 @@ function updateSelection(
     shouldScrollToSelected = true,
     shouldIncludeRelated = true,
   }: {
-    transform?: ReactZoomPanPinchContentRef | null;
+    transform?: Viewport | null;
     shouldScrollToSelected?: boolean;
     shouldIncludeRelated?: boolean;
   } = {},
