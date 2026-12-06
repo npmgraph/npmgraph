@@ -17,7 +17,7 @@ export type TreemapLeaf = {
   hiddenCount?: number;
 };
 
-// Note: dependencySizes is *sometimes* undefined.  E.g.
+// Note: dependencySizes is *sometimes* undefined. E.g.
 // https://bundlephobia.com/api/size?package=string_decoder%401.1.1
 // The module itself is listed among its dependencies, so it's left out
 function getDependencySizes({
