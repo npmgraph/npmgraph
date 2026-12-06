@@ -50,7 +50,9 @@ const appears = async (css: string, text?: RegExp) =>
     () => {
       const elements = $$(css);
       expect(
-        text ? elements.filter(element => text.test(element.textContent)) : elements,
+        text
+          ? elements.filter(element => text.test(element.textContent))
+          : elements,
       ).not.toHaveLength(0);
     },
     { timeout: TIMEOUT },
