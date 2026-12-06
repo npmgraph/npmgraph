@@ -63,8 +63,7 @@ function subscribeToResize(callback: () => void) {
 }
 
 function getTop() {
-  // On tight screens the header is followed by the mobile tabs, both inside
-  // the sticky top container, so place the flash below the whole container
+  // On tight screens the header is followed by the mobile tabs, both inside the sticky top container, so place the flash below the whole container
   const topBar = $optional(`.${appStyles.stickyTop}`);
 
   return (

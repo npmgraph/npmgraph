@@ -11,8 +11,7 @@ export function sectionName(title: string) {
   return title.toLowerCase();
 }
 
-// Open the section named in the URL hash, if it's this one. Scroll to it only
-// on page load: later URL changes must not move the page under the user.
+// Open the section named in the URL hash, if it's this one. Scroll to it only on page load: later URL changes must not move the page under the user.
 export default function useSectionTarget<T extends HTMLElement>(name: string) {
   const [section] = useHashParameter(PARAM_SECTION);
   const ref = useRef<T>(null);

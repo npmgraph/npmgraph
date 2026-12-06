@@ -76,8 +76,7 @@ function GraphDiagramInner() {
 
   const handleGraphClick = useGraphClick();
 
-  // Nothing to show: every requested module failed to load
-  // (the graph can still be the one of the previous query while loading)
+  // Nothing to show: every requested module failed to load (the graph can still be the one of the previous query while loading)
   const isNotFound =
     graph?.entryModules.size === 0 &&
     query.length > 0 &&
@@ -86,8 +85,7 @@ function GraphDiagramInner() {
   const transformRef = useRef<ReactZoomPanPinchContentRef>(null);
   const [minScale, setMinScale] = useState(0.05);
   // Position of the graph when the pointer went down, to tell a click from a drag.
-  // The library's panning callbacks aren't used for this because they don't always
-  // come in pairs (e.g. trackpad panning never calls onPanningStop).
+  // The library's panning callbacks aren't used for this because they don't always come in pairs (e.g. trackpad panning never calls onPanningStop).
   const pointerDownPositionRef = useRef<[number, number]>(undefined);
 
   // Filter for which modules should be shown / collapsed in the graph
@@ -210,8 +208,7 @@ function GraphDiagramInner() {
       }}
       keyboard={{ disabled: false }}
       panning={{
-        // Without this it becomes a bit difficult to click on the nodes,
-        // panning starts if you move by 1px and it prevents the default.
+        // Without this it becomes a bit difficult to click on the nodes, panning starts if you move by 1px and it prevents the default.
         // On touch screens nodes cover most of the graph, so they must pan.
         excluded: isTouchscreen ? [] : ['node'],
       }}
@@ -302,8 +299,7 @@ function scrollGraphIntoView(
     return;
   }
 
-  // Center the element in the viewport, but without moving the graph away from
-  // the edges (like when scrolling)
+  // Center the element in the viewport, but without moving the graph away from the edges (like when scrolling)
   const { scale, positionX, positionY } = transform.instance.state;
   const view = wrapper.getBoundingClientRect();
   const box = element.getBoundingClientRect();
@@ -388,8 +384,7 @@ function updateSelection(
     if (scrollElement) {
       scrollGraphIntoView(scrollElement, transform, 300);
     } else {
-      // If no selection and we haven't already scrolled to the root node as part of
-      // the initial render, do that now
+      // If no selection and we haven't already scrolled to the root node as part of the initial render, do that now
       scrollGraphIntoView(
         select(`.${styles.graph} svg .node`).node() as HTMLElement,
         transform,

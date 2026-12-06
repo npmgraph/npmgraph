@@ -29,8 +29,7 @@ export function loadPackageJson(json: string, filename?: string): void {
     return;
   }
 
-  // Sanitize package contents *immediately*, so we don't risk propagating
-  // possibly-sensitive fields user may have in their package.json
+  // Sanitize package contents *immediately*, so we don't risk propagating possibly-sensitive fields user may have in their package.json
   pkg = sanitizePackageKeys(pkg);
 
   pkg.name ??= `${UNNAMED_PACKAGE_PREFIX}${crypto.randomUUID()}`;
