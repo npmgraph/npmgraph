@@ -83,7 +83,9 @@ function Vulnerabilities({
 
 export default function ModuleVulnerabilities() {
   const analysis = useModuleAnalysis();
-  // The request is made here, outside of the suspending component, so that it isn't made again when that one suspends. The deferred promise keeps the previous advisories (and the open state) on screen while the next ones load
+  // The request is made here, outside of the suspending component, so that it
+  // isn't made again when that one suspends. The deferred promise keeps the
+  // previous advisories (and the open state) on screen while the next ones load
   const advisories = useDeferredValue(
     // eslint-disable-next-line @typescript-eslint/promise-function-async -- useMemo() can't take an async callback
     useMemo(() => fetchAdvisories(getVersionsByName(analysis)), [analysis]),

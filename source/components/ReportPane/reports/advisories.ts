@@ -31,7 +31,8 @@ export async function fetchAdvisories(
   if (Object.keys(versionsByName).length > 0) {
     const body = JSON.stringify(versionsByName, null, 2);
 
-    // Ideally we'd be using `getRegistry()` here, but due to CORS issues with the npmjs.org registry endpoint, we have to use our own proxy lambda instead.
+    // Ideally we'd be using `getRegistry()` here, but due to CORS issues with the
+    // npmjs.org registry endpoint, we have to use our own proxy lambda instead.
     const registry =
       'https://pcwyqhjns4xzfybfy6grsq3if40sccxu.lambda-url.us-west-2.on.aws';
 

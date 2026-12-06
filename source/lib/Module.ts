@@ -35,7 +35,10 @@ export default class Module {
   /**
   Wraps a package manifest, whether it came from the registry or a package.json.
 
-  @param pkg Either a registry `PackumentVersion` (normalized by npm: has `_id`, `dist` and `_npmVersion`, and `author`, `bugs`, `maintainers` and `repository` are always objects) or a raw `PackageJSON` from a URL or upload (loose: those fields may also be strings, and there's no registry metadata)
+  @param pkg Either a registry `PackumentVersion` (normalized by npm: has `_id`,
+  `dist` and `_npmVersion`, and `author`, `bugs`, `maintainers` and `repository`
+  are always objects) or a raw `PackageJSON` from a URL or upload (loose: those
+  fields may also be strings, and there's no registry metadata)
   @param packument The registry packument `pkg` came from, if any
   */
   constructor(pkg: PackumentVersion | PackageJSON, packument?: Packument) {
@@ -102,7 +105,8 @@ export default class Module {
 
   get version() {
     const { version } = this.package;
-    // I've forgotten under what circumstances package.version.version might actually be a thing... :-/
+    // I've forgotten under what circumstances package.version.version might
+    // actually be a thing... :-/
     return (
       version && ((version as unknown as PackumentVersion).version || version)
     );

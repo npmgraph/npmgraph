@@ -34,7 +34,8 @@ export const PaneType = {
   REPORT: 'report',
   INFO: 'info',
   VIEW: 'view',
-  // Closes the inspector. On tight screens that leaves only the graph, so never add a `graph` tab: it'd be equivalent to this one
+  // Closes the inspector. On tight screens that leaves only the graph, so
+  // never add a `graph` tab: it'd be equivalent to this one
   NONE: 'none',
 } as const;
 

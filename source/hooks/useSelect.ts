@@ -5,7 +5,8 @@ import { useIsTightScreen } from './useIsTightScreen.ts';
 import useReportOnly from './useReportOnly.ts';
 import { useTab } from './useTab.ts';
 
-// The way for the user to pick modules anywhere in the UI. It also shows the result when the graph can't (mobile, report-only), instead of doing nothing.
+// The way for the user to pick modules anywhere in the UI. It also shows the
+// result when the graph can't (mobile, report-only), instead of doing nothing.
 // `inspect` is for pickers that mean to look at the module, e.g. the graph.
 export function useSelect({ inspect = false } = {}) {
   const setSelection = useGraphSelection()[2];

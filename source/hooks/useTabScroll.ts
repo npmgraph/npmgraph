@@ -4,7 +4,8 @@ import { getScroller } from '../lib/dom.ts';
 // Last scroll position per tab, valid only while the tab shows the same content
 const positions = new Map<string, { key: string; top: number }>();
 
-// Remember each tab's scroll position and restore it when coming back to it, but only if its content is the same: `key` identifies the content
+// Remember each tab's scroll position and restore it when coming back to it,
+// but only if its content is the same: `key` identifies the content
 export function useTabScroll(
   tab: string,
   key: string,

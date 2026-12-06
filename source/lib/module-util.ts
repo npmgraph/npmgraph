@@ -4,7 +4,10 @@ export function isHttpModule(moduleKey: string) {
   return /^https?:\/\//i.test(moduleKey);
 }
 
-/** Like npm-cli, `user/repo` is a GitHub repo. Package names can't contain a slash unless they're scoped (`@scope/name`), so this isn't ambiguous. */
+/**
+Like npm-cli, `user/repo` is a GitHub repo. Package names can't contain a slash
+unless they're scoped (`@scope/name`), so this isn't ambiguous.
+*/
 export function resolveGitHubShorthand(moduleKey: string) {
   const match = /^(?<repo>[\w-]+\/[\w\-.]+)(?:#(?<ref>[^\s#]+))?$/.exec(
     moduleKey,
@@ -39,7 +42,9 @@ export function describeUrlSource(url: URL) {
     const [owner, repository, ...segments] = url.pathname
       .split('/')
       .filter(Boolean);
-    // Fully-qualified refs can contain slashes (`refs/heads/Feature/Branch`), so they're taken up to the file name; any directory is indistinguishable from the ref
+    // Fully-qualified refs can contain slashes (`refs/heads/Feature/Branch`),
+    // so they're taken up to the file name; any directory is indistinguishable
+    // from the ref
     const isFullRef =
       segments[0] === 'refs' && ['heads', 'tags'].includes(segments[1]!);
     const isTag = isFullRef && segments[1] === 'tags';
@@ -105,7 +110,9 @@ export function resolveAlias(name: string, version: string) {
 }
 
 export function resolveDependencyAliases(pkg: PackumentVersion) {
-  // Only peers are dereferenced because they're looked up by package name. The other types keep their declared names, which overrides match against; they get resolved by getDependencyEntries()
+  // Only peers are dereferenced because they're looked up by package name. The
+  // other types keep their declared names, which overrides match against; they
+  // get resolved by getDependencyEntries()
   for (const dependencyType of ['peerDependencies']) {
     type Dependencies = PackumentVersion['dependencies'];
     const dependencies = pkg[

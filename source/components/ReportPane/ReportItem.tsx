@@ -12,7 +12,8 @@ import * as styles from './ReportItem.module.css';
 // Sections the user opened or closed, to restore them when the pane is shown again
 const toggled = new Map<string, boolean>();
 
-// Remember the toggled section (only what differs from the default, which may change with the data) and, like in the report-only view, make a single open section linkable
+// Remember the toggled section (only what differs from the default, which may change with the data)
+// and, like in the report-only view, make a single open section linkable
 function storeOpenSection(toggleKey: string, isOpenByDefault: boolean) {
   return (event: SyntheticEvent<HTMLDetailsElement>) => {
     if (event.currentTarget.open === isOpenByDefault) {

@@ -1,4 +1,5 @@
-// Lambda for proxying npm registry requests and adding CORS headers for the npmgraph.js.org origin
+// Lambda for proxying npm registry requests and adding CORS headers for the
+// npmgraph.js.org origin
 //
 // This is hosted on @broofa's personal AWS account (for now)
 const NPM_REGISTRY_URL = 'https://registry.npmjs.org';

@@ -140,7 +140,9 @@ function getTemporarySvgUrl(svg: SVGSVGElement): string {
 
 async function copyPng(graph: SVGSVGElement) {
   try {
-    // write() needs to be called synchronously so Safari still sees the click's user activation. Hence, we don't await here but, rather, pass a promise to ClipboardItem, below
+    // write() needs to be called synchronously so Safari still sees the
+    // click's user activation. Hence, we don't await here but, rather, pass a
+    // promise to ClipboardItem, below
     const { blob, isCapped } = renderPng(graph);
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
     return `Graph image copied to clipboard${isCapped ? ` (scaled down to ${MAX_PNG_PIXELS / 1e6} megapixels)` : ''}`;
@@ -171,7 +173,8 @@ function cloneDiagram(graphElement: SVGSVGElement) {
   return svg;
 }
 
-// Collects rules from all readable stylesheets (<link> in production, <style> in dev) so the theme variables survive outside the document
+// Collects rules from all readable stylesheets (<link> in production, <style>
+// in dev) so the theme variables survive outside the document
 function collectCss() {
   const cssTexts: string[] = [];
 

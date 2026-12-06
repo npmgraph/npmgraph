@@ -38,7 +38,8 @@ export function useTab() {
         ? (tabParameter as PaneTypes)
         : defaultTab;
 
-  // Show a tab (`null` goes back to the default one): leave the report-only view and drop the section of the previous tab `PaneType.NONE` closes the inspector instead, which leaves only the graph on tight screens
+  // Show a tab (`null` goes back to the default one): leave the report-only view and drop the section of the previous tab
+  // `PaneType.NONE` closes the inspector instead, which leaves only the graph on tight screens
   const selectTab = (nextTab: PaneTypes | null) => {
     patchHash(parameters => {
       if (nextTab === null) {

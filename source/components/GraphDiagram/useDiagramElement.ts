@@ -73,7 +73,8 @@ function createDiagram(
   svgDom.classList.add(styles.graphDiagram);
 
   // Show the diagram at its natural size, the viewport handles zooming.
-  // Note: Not using svg.getBBox() here because (for some reason???) it's smaller than the actual bounding box
+  // Note: Not using svg.getBBox() here because (for some reason???) it's
+  // smaller than the actual bounding box
   const [width, height] =
     svgDom.getAttribute('viewBox')?.split(' ').slice(2) ?? [];
   if (width && height) {

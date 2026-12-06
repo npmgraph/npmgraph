@@ -17,8 +17,10 @@ const local = {
   },
 };
 
-// To change rule settings or disable rules, add a plain rule entry to an existing object in this config (disabledRules or the tsFilesGlob block).
-// Never add new config objects, never import from xo and never reach into xo's config objects.
+// To change rule settings or disable rules, add a plain rule entry to an
+// existing object in this config (disabledRules or the tsFilesGlob block).
+// Never add new config objects, never import from xo and never reach into
+// xo's config objects.
 const disabledRules = [
   // TODO: Gradually review and enable
   '@typescript-eslint/consistent-type-assertions',
