@@ -63,12 +63,12 @@ function Downloads({
     <Notice icon={<DownloadIcon />} heading="Weekly downloads" title={title}>
       {formatted}
       <span className={styles.meter} aria-label={title} role="img">
-        {METER_BAR_HEIGHTS.map((height, i) => (
+        {METER_BAR_HEIGHTS.map((height, index) => (
           <span
             key={height}
             className={cn(
               styles.meterBar,
-              i < tier.bars ? styles.filled : undefined,
+              index < tier.bars ? styles.filled : undefined,
             )}
             style={{ height }}
           />

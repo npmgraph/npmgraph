@@ -78,7 +78,6 @@ export default defineConfig([
             func: { fn: true, function: false },
             args: false,
             arg: false,
-            i: false,
             util: false,
             dist: false,
           },
