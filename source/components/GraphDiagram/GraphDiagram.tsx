@@ -94,7 +94,7 @@ function GraphDiagramInner() {
     [collapse],
   );
 
-  // Note: Graph rendering can take a significant amount of time.  It is also dependent on UI settings.
+  // Note: Graph rendering can take a significant amount of time. It is also dependent on UI settings.
   // Thus, it's broken up into different useEffect() actions, below.
   // Effect: Fetch modules
   useLoadGraph(isModuleVisible);

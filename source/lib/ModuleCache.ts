@@ -78,7 +78,7 @@ async function fetchModuleFromNPM(
 async function fetchModuleFromURL(urlString: string, signal?: AbortSignal) {
   const url = new URL(urlString);
 
-  // TODO: We should probably be fetching github content via their REST API, but that makes this code much more github-specific.  So, for now, we just do some URL-massaging to pull from the "raw" URL
+  // TODO: We should probably be fetching github content via their REST API, but that makes this code much more github-specific. So, for now, we just do some URL-massaging to pull from the "raw" URL
   if (url.hostname === 'github.com' || url.hostname === 'www.github.com') {
     url.host = 'raw.githubusercontent.com';
     if (/^\/[^/]+\/[^/]+\/?$/.test(url.pathname)) {
@@ -100,7 +100,7 @@ async function fetchModuleFromURL(urlString: string, signal?: AbortSignal) {
   return module;
 }
 
-// Note: This method should not throw!  Errors should be returned as part of a stub module
+// Note: This method should not throw! Errors should be returned as part of a stub module
 export async function getModule(
   moduleKey: string,
   signal?: AbortSignal,
