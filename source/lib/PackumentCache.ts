@@ -47,7 +47,7 @@ export async function getNPMPackument(
         //
         // REF: https://github.com/npm/feedback/discussions/1014
         //
-        // So instead we're sending 'application/json'. The responses are smaller and we get full "version" objects, so we don't have to send follow-up requests.
+        // So instead we're sending 'application/json'.  The responses are smaller and we get full "version" objects, so we don't have to send follow-up requests.
         headers: { Accept: 'application/json' },
         signal,
       });
