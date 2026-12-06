@@ -1,6 +1,6 @@
 import type { Packument } from '@npm/types';
 import fetchJson from './fetchJson.ts';
-import { getRegistry } from './registry-util.ts';
+import { getRegistry } from './registry-utility.ts';
 
 const packumentCache = new Map<string, PackumentCacheEntry>();
 

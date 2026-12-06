@@ -4,7 +4,9 @@ import { flashError } from './flash.ts';
 import { getModule, syncPackagesHash } from './ModuleCache.ts';
 
 vi.mock('./flash.ts', () => ({ flashError: vi.fn() }));
-vi.mock('./registry-util.ts', () => ({ getRegistry: () => 'test://registry' }));
+vi.mock('./registry-utility.ts', () => ({
+  getRegistry: () => 'test://registry',
+}));
 
 // Unchanged values are skipped, so every test needs a different one
 const sync = (packages: unknown) => {

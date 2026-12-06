@@ -7,7 +7,7 @@ import { useQuery } from '../../hooks/useQuery.ts';
 import { PARAM_PACKAGES } from '../../lib/constants.ts';
 import { celebrate } from '../../lib/flash.ts';
 import { setGlobalState } from '../../lib/GlobalStore.ts';
-import { getGraphForQuery, type GraphState } from '../../lib/graph-util.ts';
+import { getGraphForQuery, type GraphState } from '../../lib/graph-utility.ts';
 
 // Celebrate when a graph that was just loaded is a single module without dependencies
 function celebrateZeroDependencies(

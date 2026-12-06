@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import Module from './Module.ts';
-import { getRepositoryUrlForModule } from './repository-util.ts';
+import { getRepositoryUrlForModule } from './repository-utility.ts';
 
 describe('getRepositoryUrlForModule', () => {
   it('should extract GitHub URL from repository.url field', () => {

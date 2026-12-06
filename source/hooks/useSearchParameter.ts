@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { searchGet, searchSet } from '../lib/url-util.ts';
+import { searchGet, searchSet } from '../lib/url-utility.ts';
 import useLocation, { patchLocation } from './useLocation.ts';
 
 export default function useSearchParameter(parameterName: string) {

@@ -6,8 +6,8 @@ import {
   getModuleKey,
   parseModuleKey,
   resolveDependencyAliases,
-} from './module-util.ts';
-import { hashSet } from './url-util.ts';
+} from './module-utility.ts';
+import { hashSet } from './url-utility.ts';
 
 type Maintainers = PackumentVersion['maintainers'];
 export type Maintainer = Exclude<Maintainers, undefined>[0];

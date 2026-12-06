@@ -3,7 +3,7 @@ import {
   describeUrlSource,
   normalizeQueryKey,
   resolveGitHubShorthand,
-} from './module-util.ts';
+} from './module-utility.ts';
 
 describe('resolveGitHubShorthand', () => {
   it('converts user/repo to a package.json URL', () => {

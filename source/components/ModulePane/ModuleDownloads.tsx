@@ -5,7 +5,7 @@ import { cn } from '../../lib/dom.ts';
 import {
   formatWeeklyDownloads,
   getPopularityTier,
-} from '../../lib/downloads-util.ts';
+} from '../../lib/downloads-utility.ts';
 import type { NpmDownloadsPoint } from '../../lib/fetch-types.ts';
 import fetchJson from '../../lib/fetchJson.ts';
 import type Module from '../../lib/Module.ts';

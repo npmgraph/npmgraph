@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { useQuery } from '../../hooks/useQuery.ts';
 import PngIcon from '../../images/icons/png.svg?react';
 import { useGlobalState } from '../../lib/GlobalStore.ts';
-import { composeMermaid } from '../../lib/graph-util.ts';
+import { composeMermaid } from '../../lib/graph-utility.ts';
 import { Button, ButtonGroup } from '../Button.tsx';
 import { ButtonFeedback, useFeedback } from '../ui/ButtonFeedback.tsx';
 

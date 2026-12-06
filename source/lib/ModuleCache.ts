@@ -11,16 +11,16 @@ import {
   parseModuleKey,
   resolveGitHubShorthand,
   resolveModule,
-} from './module-util.ts';
+} from './module-utility.ts';
 import Module from './Module.ts';
 import {
   cachePackument,
   getCachedPackument,
   getNPMPackument,
 } from './PackumentCache.ts';
-import { getRegistry } from './registry-util.ts';
+import { getRegistry } from './registry-utility.ts';
 import selectVersion from './selectVersion.ts';
-import { hashGet } from './url-util.ts';
+import { hashGet } from './url-utility.ts';
 
 const moduleCache = new Map<string, ModuleCacheEntry>();
 

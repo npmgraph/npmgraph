@@ -4,11 +4,11 @@ import useGraphSelection from '../../hooks/useGraphSelection.ts';
 import { useHashParameters } from '../../hooks/useHashParameter.ts';
 import { patchLocation } from '../../hooks/useLocation.ts';
 import { useQuery } from '../../hooks/useQuery.ts';
-import { parseCommaList } from '../../lib/array-util.ts';
+import { parseCommaList } from '../../lib/array-utility.ts';
 import { PARAM_QUERY, SEARCH_FIELD_ID } from '../../lib/constants.ts';
 import { cn } from '../../lib/dom.ts';
 import { getCachedModule, QueryType } from '../../lib/ModuleCache.ts';
-import { getViewSettings, searchSet } from '../../lib/url-util.ts';
+import { getViewSettings, searchSet } from '../../lib/url-utility.ts';
 import * as styles from './QueryInput.module.scss';
 
 // No better detection for this :(

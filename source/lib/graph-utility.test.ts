@@ -6,7 +6,7 @@ import {
   getVersionOverride,
   isOverrides,
   type Overrides,
-} from './overrides-util.ts';
+} from './overrides-utility.ts';
 
 describe('getVersionOverride', () => {
   it('should return the overridden version when a string override exists', () => {
@@ -113,9 +113,9 @@ describe('isOverrides', () => {
   });
 });
 
-// graph-util.ts needs the location when it's imported
+// graph-utility.ts needs the location when it's imported
 vi.stubGlobal('location', new URL('http://localhost/'));
-const { hasDependencies } = await import('./graph-util.ts');
+const { hasDependencies } = await import('./graph-utility.ts');
 
 describe('hasDependencies', () => {
   const createModule = (extra: Partial<PackumentVersion>) =>

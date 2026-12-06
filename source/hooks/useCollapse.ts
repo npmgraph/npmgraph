@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { parseCommaList } from '../lib/array-util.ts';
+import { parseCommaList } from '../lib/array-utility.ts';
 import { PARAM_COLLAPSE } from '../lib/constants.ts';
 import useHashParameter from './useHashParameter.ts';
 

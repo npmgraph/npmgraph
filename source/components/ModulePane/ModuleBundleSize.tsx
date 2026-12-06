@@ -5,7 +5,7 @@ import type { BundlePhobiaData } from '../../lib/fetch-types.ts';
 import fetchJson from '../../lib/fetchJson.ts';
 import HttpError from '../../lib/HttpError.ts';
 import type Module from '../../lib/Module.ts';
-import { hasTreemap } from '../../lib/treemap-util.ts';
+import { hasTreemap } from '../../lib/treemap-utility.ts';
 import { ExternalLink } from '../ui/ExternalLink.tsx';
 import { ModuleBundleStats } from './ModuleBundleStats.tsx';
 import { ModuleTreeMap } from './ModuleTreeMap.tsx';

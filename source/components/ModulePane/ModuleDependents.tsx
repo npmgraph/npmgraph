@@ -1,5 +1,5 @@
 import { useGlobalState } from '../../lib/GlobalStore.ts';
-import type { GraphState } from '../../lib/graph-util.ts';
+import type { GraphState } from '../../lib/graph-utility.ts';
 import type Module from '../../lib/Module.ts';
 import { ModuleRows } from '../ui/Row.tsx';
 import { CollapsibleSection } from '../ui/Section.tsx';

@@ -1,4 +1,4 @@
-import type { GraphState } from '../../../lib/graph-util.ts';
+import type { GraphState } from '../../../lib/graph-utility.ts';
 
 // Share of the graph a module has to pull in to be considered heavy
 const HEAVY_SHARE = 0.25;

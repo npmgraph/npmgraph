@@ -2,7 +2,7 @@ import useGraphSelection from '../../hooks/useGraphSelection.ts';
 import useHashParameter from '../../hooks/useHashParameter.ts';
 import { PARAM_COLORIZE } from '../../lib/constants.ts';
 import { useGlobalState } from '../../lib/GlobalStore.ts';
-import { isRepositorySpec } from '../../lib/module-util.ts';
+import { isRepositorySpec } from '../../lib/module-utility.ts';
 import type Module from '../../lib/Module.ts';
 import { queryModuleCache } from '../../lib/ModuleCache.ts';
 import OutdatedColorizer from '../colorizers/OutdatedColorizer.tsx';

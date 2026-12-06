@@ -1,7 +1,7 @@
 import { $, closestElementOptional } from 'select-dom';
 import useCollapse from '../../hooks/useCollapse.ts';
 import { useSelect } from '../../hooks/useSelect.ts';
-import { toggleItem } from '../../lib/array-util.ts';
+import { toggleItem } from '../../lib/array-utility.ts';
 import { getCachedModule, QueryType } from '../../lib/ModuleCache.ts';
 import * as styles from './GraphDiagram.module.scss';
 

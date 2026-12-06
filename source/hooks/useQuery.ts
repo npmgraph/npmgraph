@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
-import { parseCommaList } from '../lib/array-util.ts';
+import { parseCommaList } from '../lib/array-utility.ts';
 import { PARAM_QUERY, UNNAMED_PACKAGE } from '../lib/constants.ts';
-import { normalizeQueryKey } from '../lib/module-util.ts';
+import { normalizeQueryKey } from '../lib/module-utility.ts';
 import useSearchParameter from './useSearchParameter.ts';
 
 export function useQuery() {

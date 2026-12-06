@@ -1,6 +1,6 @@
 import type { Packument, PackumentVersion } from '@npm/types';
 import { describe, expect, it } from 'vitest';
-import type { GraphState } from '../../../lib/graph-util.ts';
+import type { GraphState } from '../../../lib/graph-utility.ts';
 import Module from '../../../lib/Module.ts';
 import { analyzeModules, groupOutdatedByLevel } from './analyzeModules.ts';
 

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { formatWeeklyDownloads, getPopularityTier } from './downloads-util.ts';
+import {
+  formatWeeklyDownloads,
+  getPopularityTier,
+} from './downloads-utility.ts';
 
 describe('formatWeeklyDownloads', () => {
   it('formats large numbers cleanly with compact units', () => {

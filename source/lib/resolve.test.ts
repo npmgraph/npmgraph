@@ -2,7 +2,7 @@ import type { Packument } from '@npm/types';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { serializeGraph } from './graph-serialize.ts';
 import type { DependencyKey } from './graph-types.ts';
-import { getGraphForQuery } from './graph-util.ts';
+import { getGraphForQuery } from './graph-utility.ts';
 import { clearModuleCache } from './ModuleCache.ts';
 
 const { packuments } = vi.hoisted(() => ({
@@ -14,7 +14,9 @@ vi.mock('./PackumentCache.ts', () => ({
   getCachedPackument: (name: string) => packuments.get(name),
   cachePackument: vi.fn(),
 }));
-vi.mock('./registry-util.ts', () => ({ getRegistry: () => 'test://registry' }));
+vi.mock('./registry-utility.ts', () => ({
+  getRegistry: () => 'test://registry',
+}));
 
 const add = (
   name: string,

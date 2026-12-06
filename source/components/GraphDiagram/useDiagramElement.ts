@@ -6,7 +6,7 @@ import useAsyncEffect from '../../hooks/useAsyncEffect.ts';
 import useHashParameter from '../../hooks/useHashParameter.ts';
 import { PARAM_SIZING } from '../../lib/constants.ts';
 import { useGlobalState } from '../../lib/GlobalStore.ts';
-import { composeDOT, type GraphState } from '../../lib/graph-util.ts';
+import { composeDOT, type GraphState } from '../../lib/graph-utility.ts';
 import { layout } from '../../lib/graphviz.ts';
 import { getCachedModule } from '../../lib/ModuleCache.ts';
 import svgDefs from './GraphDiagram.defs.svg?raw';

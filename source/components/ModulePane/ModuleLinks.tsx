@@ -1,11 +1,11 @@
 import useCollapse from '../../hooks/useCollapse.ts';
 import useCustomModuleLinks from '../../hooks/useCustomModuleLinks.ts';
 import useDependencyTypes from '../../hooks/useDependencyTypes.ts';
-import { toggleItem } from '../../lib/array-util.ts';
+import { toggleItem } from '../../lib/array-utility.ts';
 import { useGlobalState } from '../../lib/GlobalStore.ts';
-import { hasDependencies } from '../../lib/graph-util.ts';
+import { hasDependencies } from '../../lib/graph-utility.ts';
 import type Module from '../../lib/Module.ts';
-import { getRepositoryUrlForModule } from '../../lib/repository-util.ts';
+import { getRepositoryUrlForModule } from '../../lib/repository-utility.ts';
 import { Button, ButtonCheckbox, ButtonGroup } from '../Button.tsx';
 import { QueryLink } from '../ui/QueryLink.tsx';
 import { Toolbar, ToolbarSection } from '../ui/Toolbar.tsx';

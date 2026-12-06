@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isOptionalPeerDependency } from './peer-dependency-util.ts';
+import { isOptionalPeerDependency } from './peer-dependency-utility.ts';
 
 describe('isOptionalPeerDependency', () => {
   it('returns true when a peer dependency is marked optional', () => {

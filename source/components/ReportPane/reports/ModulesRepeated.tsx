@@ -1,4 +1,4 @@
-import { getModuleKey } from '../../../lib/module-util.ts';
+import { getModuleKey } from '../../../lib/module-utility.ts';
 import { Row, Rows } from '../../ui/Row.tsx';
 import { Selectable } from '../../ui/Selectable.tsx';
 import { useModuleAnalysis } from '../analyzers/useAnalysis.ts';

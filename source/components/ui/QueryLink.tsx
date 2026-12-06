@@ -3,7 +3,7 @@ import type { HTMLProps } from 'react';
 import { useHashParameters } from '../../hooks/useHashParameter.ts';
 import { patchLocation } from '../../hooks/useLocation.ts';
 import { PARAM_QUERY } from '../../lib/constants.ts';
-import { getViewSettings, urlPatch } from '../../lib/url-util.ts';
+import { getViewSettings, urlPatch } from '../../lib/url-utility.ts';
 
 export function QueryLink({
   query,

@@ -8,7 +8,7 @@ import {
 } from './constants.ts';
 import { flashError } from './flash.ts';
 import { cacheLocalPackage, sanitizePackageKeys } from './ModuleCache.ts';
-import { hashSet, searchSet } from './url-util.ts';
+import { hashSet, searchSet } from './url-utility.ts';
 
 export function isValidJson(text: string): boolean {
   try {

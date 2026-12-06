@@ -124,7 +124,7 @@ export function resolveDependencyAliases(pkg: PackumentVersion) {
 
     if (dependencies.constructor !== Object) {
       console.warn('Unexpected dependency object shape', {
-        depType: dependencyType,
+        dependencyType,
         moduleName: pkg.name,
         moduleVersion: pkg.version,
         valueType: typeof dependencies,

@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import fetchJson from './fetchJson.ts';
-import { getGraphForQuery } from './graph-util.ts';
+import { getGraphForQuery } from './graph-utility.ts';
 import { clearModuleCache } from './ModuleCache.ts';
 
 vi.mock('./fetchJson.ts', () => ({ default: vi.fn() }));
-vi.mock('./registry-util.ts', () => ({ getRegistry: () => 'test://registry' }));
+vi.mock('./registry-utility.ts', () => ({
+  getRegistry: () => 'test://registry',
+}));
 
 const types = new Set(['dependencies' as const]);
 const requests = new Map<string, RequestInit | undefined>();

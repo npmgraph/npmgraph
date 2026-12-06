@@ -80,7 +80,6 @@ export default defineConfig([
             els: { elements: true },
             args: false,
             arg: false,
-            util: false,
             dist: false,
           },
         },
