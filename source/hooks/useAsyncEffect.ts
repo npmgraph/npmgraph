@@ -8,7 +8,7 @@ Errors are sent to the nearest error boundary, unless the effect was already cle
 */
 export default function useAsyncEffect(
   effect: (signal: AbortSignal) => Promise<void>,
-  deps: DependencyList,
+  dependencies: DependencyList,
 ) {
   const { showBoundary } = useErrorBoundary();
 
@@ -28,5 +28,5 @@ export default function useAsyncEffect(
       controller.abort();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `deps` are the caller's
-  }, deps);
+  }, dependencies);
 }

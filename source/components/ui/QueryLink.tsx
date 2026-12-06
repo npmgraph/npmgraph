@@ -1,6 +1,6 @@
 import filterAlteredClicks from 'filter-altered-clicks';
 import type { HTMLProps } from 'react';
-import { useHashParameters } from '../../hooks/useHashParam.ts';
+import { useHashParameters } from '../../hooks/useHashParameter.ts';
 import { patchLocation } from '../../hooks/useLocation.ts';
 import { PARAM_QUERY } from '../../lib/constants.ts';
 import { getViewSettings, urlPatch } from '../../lib/url-util.ts';

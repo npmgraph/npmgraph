@@ -154,9 +154,9 @@ function Legend({
   const itemWidth = width / kinds.length;
   return (
     <g className={styles.legend}>
-      {kinds.map((kind, i) => {
+      {kinds.map((kind, index) => {
         const r = Math.min(KIND_RADIUS[kind], 7);
-        const cx = x + i * itemWidth + 7;
+        const cx = x + index * itemWidth + 7;
         return (
           <g key={kind}>
             <g className={KIND_CLASS[kind]}>

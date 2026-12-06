@@ -18,7 +18,7 @@ import { $, $$optional } from 'select-dom';
 import useAsyncEffect from '../../hooks/useAsyncEffect.ts';
 import useCollapse from '../../hooks/useCollapse.ts';
 import useGraphSelection from '../../hooks/useGraphSelection.ts';
-import useHashParam from '../../hooks/useHashParam.ts';
+import useHashParameter from '../../hooks/useHashParameter.ts';
 import useOnEsc from '../../hooks/useOnEsc.ts';
 import usePrevious from '../../hooks/usePrevious.ts';
 import { useQuery } from '../../hooks/useQuery.ts';
@@ -53,7 +53,7 @@ const idSeen = new Set<unknown>();
 
 export default function GraphDiagram() {
   const [query] = useQuery();
-  const [sizing] = useHashParam(PARAM_SIZING);
+  const [sizing] = useHashParameter(PARAM_SIZING);
 
   return (
     <ErrorBoundary
@@ -72,7 +72,7 @@ function GraphDiagramInner() {
   const [graph] = useGlobalState('graph');
   const [query] = useQuery();
   const [collapse] = useCollapse();
-  const [colorize] = useHashParam(PARAM_COLORIZE);
+  const [colorize] = useHashParameter(PARAM_COLORIZE);
 
   const handleGraphClick = useGraphClick();
 
@@ -345,7 +345,7 @@ function updateNodeSelection(si: SelectionInfo, isSelection: boolean) {
 
 function updateEdgeSelection(si: SelectionInfo, isSelection: boolean) {
   for (const edge of $$optional('svg g.edge')) {
-    const edgeTitle = $('title', edge)?.textContent ?? '';
+    const edgeTitle = $('title', edge).textContent ?? '';
     const isUpstream = si.upstreamEdgeKeys.has(edgeTitle);
     const isDownstream = si.downstreamEdgeKeys.has(edgeTitle);
     edge.classList.toggle('upstream', isSelection && isUpstream);
@@ -449,11 +449,11 @@ async function colorizeGraph(
     return;
   }
 
-  const moduleEls = $$optional('g.node', svg);
+  const moduleElements = $$optional('g.node', svg);
 
   if (isSimpleColorizer(colorizer)) {
     // For each node in graph
-    for (const element of moduleEls) {
+    for (const element of moduleElements) {
       const moduleKey = element.dataset['module'];
       const m = moduleKey && getCachedModule(moduleKey);
       const elementPath = $('path', element);
@@ -470,7 +470,7 @@ async function colorizeGraph(
   } else {
     // Bundle up modules
     const modules: Module[] = [];
-    for (const element of moduleEls) {
+    for (const element of moduleElements) {
       const moduleKey = element.dataset['module'];
       const m = moduleKey && getCachedModule(moduleKey);
       if (m) {
@@ -485,7 +485,7 @@ async function colorizeGraph(
     }
 
     // Apply colors
-    for (const element of moduleEls) {
+    for (const element of moduleElements) {
       const moduleKey = element.dataset['module'];
       const m = moduleKey && getCachedModule(moduleKey);
       const elementPath = $('path', element);

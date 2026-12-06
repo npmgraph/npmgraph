@@ -5,7 +5,7 @@ import { toggleItem } from '../../lib/array-util.ts';
 import { useGlobalState } from '../../lib/GlobalStore.ts';
 import { hasDependencies } from '../../lib/graph-util.ts';
 import type Module from '../../lib/Module.ts';
-import { getRepoUrlForModule } from '../../lib/repo-util.ts';
+import { getRepositoryUrlForModule } from '../../lib/repository-util.ts';
 import { Button, ButtonCheckbox, ButtonGroup } from '../Button.tsx';
 import { QueryLink } from '../ui/QueryLink.tsx';
 import { Toolbar, ToolbarSection } from '../ui/Toolbar.tsx';
@@ -79,7 +79,7 @@ export function ModuleLinkButton({
 export function ModuleLinks({ module }: { module: Module }) {
   const [customLinks] = useCustomModuleLinks();
   const isSingleEntryModule = useIsSingleEntryModule(module);
-  const repoUrl = getRepoUrlForModule(module);
+  const repositoryUrl = getRepositoryUrlForModule(module);
   const homepageUrl =
     module.package.homepage &&
     !module.package.homepage.startsWith('https://github.com/')
@@ -88,7 +88,7 @@ export function ModuleLinks({ module }: { module: Module }) {
   const links = parseCustomModuleLinks(customLinks, {
     name: module.name,
     version: module.version,
-    repository: repoUrl,
+    repository: repositoryUrl,
     homepage: homepageUrl,
     fromRegistry: Boolean(module.packument),
   });

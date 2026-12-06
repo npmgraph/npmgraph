@@ -15,7 +15,7 @@ Handles URLs with path suffixes (e.g., /issues, /pulls) by stripping them.
 @param module - The module to extract repository URL from
 @returns The normalized repository URL, or undefined if none found
 */
-export function getRepoUrlForModule(module: Module): string | undefined {
+export function getRepositoryUrlForModule(module: Module): string | undefined {
   const { homepage, bugs, repository } = module.package;
 
   const parse = (url?: string) => {

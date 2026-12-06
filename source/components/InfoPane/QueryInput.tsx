@@ -1,7 +1,7 @@
 import { useId, useRef, useState, type HTMLProps } from 'react';
 import useGraph from '../../hooks/useGraph.ts';
 import useGraphSelection from '../../hooks/useGraphSelection.ts';
-import { useHashParameters } from '../../hooks/useHashParam.ts';
+import { useHashParameters } from '../../hooks/useHashParameter.ts';
 import { patchLocation } from '../../hooks/useLocation.ts';
 import { useQuery } from '../../hooks/useQuery.ts';
 import { parseCommaList } from '../../lib/array-util.ts';

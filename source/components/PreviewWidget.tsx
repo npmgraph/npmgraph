@@ -2,7 +2,7 @@ import PullRequestIcon from 'octicons-plain-react/GitPullRequest';
 import GlobeIcon from 'octicons-plain-react/Globe';
 import XIcon from 'octicons-plain-react/X';
 import { useMemo, useState } from 'react';
-import { useHashParameters } from '../hooks/useHashParam.ts';
+import { useHashParameters } from '../hooks/useHashParameter.ts';
 import useLocation from '../hooks/useLocation.ts';
 import { Button, ButtonGroup } from './Button.tsx';
 import * as styles from './PreviewWidget.module.css';
