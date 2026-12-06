@@ -1,0 +1,48 @@
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  cursor: pointer;
+}
+
+.input {
+  --inset: 0.2em;
+  --width: 3em;
+  --height: 1.8em;
+  position: relative;
+  flex-shrink: 0;
+  appearance: none;
+  transition: background-color 0.15s;
+  cursor: inherit;
+  margin: 0;
+  border-radius: var(--radius-full);
+  background-color: var(--bg2);
+  width: var(--width);
+  height: var(--height);
+
+  &::before {
+    position: absolute;
+    transition:
+      translate 0.15s,
+      background-color 0.15s;
+    inset: var(--inset) auto var(--inset) var(--inset);
+    border-radius: var(--radius-full);
+    background-color: var(--grey50);
+    aspect-ratio: 1;
+    content: '';
+  }
+
+  &:checked {
+    background-color: var(--accent);
+
+    &::before {
+      translate: calc(var(--width) - var(--height));
+      background-color: var(--text-on-accent);
+    }
+  }
+
+  &:focus-visible {
+    outline: var(--inset) solid var(--accent);
+    outline-offset: var(--inset);
+  }
+}

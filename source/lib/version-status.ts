@@ -11,10 +11,7 @@ export type VersionStatus =
   | { type: 'tag'; tag: string }
   | { type: 'none' };
 
-/**
-Compares a version to the `latest` dist-tag. Returns `null` if either can't
-be compared.
-*/
+/** Compares a version to the `latest` dist-tag. Returns `null` if either can't be compared. */
 export function getVersionStatus(
   version: string,
   distTags: Record<string, string | undefined>,
@@ -26,8 +23,7 @@ export function getVersionStatus(
     return null;
   }
 
-  // Use isGreaterThan so prerelease versions are handled correctly
-  // (e.g. 1.0.0-rc.12 < 1.0.0 even though major/minor/patch are all 0).
+  // Use isGreaterThan so prerelease versions are handled correctly (e.g. 1.0.0-rc.12 < 1.0.0 even though major/minor/patch are all 0).
   if (isGreaterThan(latest, version)) {
     const major = latestParts.major - versionParts.major;
     if (major > 0) {

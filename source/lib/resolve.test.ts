@@ -14,7 +14,9 @@ vi.mock('./PackumentCache.ts', () => ({
   getCachedPackument: (name: string) => packuments.get(name),
   cachePackument: vi.fn(),
 }));
-vi.mock('./registry-util.ts', () => ({ getRegistry: () => 'test://registry' }));
+vi.mock('./registry-util.ts', () => ({
+  getRegistry: () => 'test://registry',
+}));
 
 const add = (
   name: string,

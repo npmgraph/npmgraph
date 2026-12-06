@@ -22,8 +22,8 @@ describe('analyzeModuleWeights', () => {
         {
           module,
           downstream: new Set(
-            (edges.get(module) ?? []).map(dep => ({
-              module: dep,
+            (edges.get(module) ?? []).map(dependency => ({
+              module: dependency,
               type: 'dependencies',
             })),
           ),

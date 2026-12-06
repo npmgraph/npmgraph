@@ -1,31 +1,31 @@
 import { useEffect } from 'react';
 import { SEARCH_FIELD_ID } from '../lib/constants.ts';
 
-function handleKeyPress(ev: KeyboardEvent) {
-  const { nodeName } = ev.target as HTMLElement;
+function handleKeyPress(event: KeyboardEvent) {
+  const { nodeName } = event.target as HTMLElement;
   // Focus search field with "/", unless typing in a field
-  if (nodeName === 'INPUT' || nodeName === 'TEXTAREA' || ev.key !== '/') {
+  if (nodeName === 'INPUT' || nodeName === 'TEXTAREA' || event.key !== '/') {
     return;
   }
 
-  ev.preventDefault();
+  event.preventDefault();
   document.getElementById(SEARCH_FIELD_ID)?.focus();
 }
 
 // Focus the search field with Cmd/Ctrl+F, instead of the browser's find
-function handleKeyDown(ev: KeyboardEvent) {
+function handleKeyDown(event: KeyboardEvent) {
   const field = document.getElementById(SEARCH_FIELD_ID);
   if (
     !(field instanceof HTMLInputElement) ||
-    !(ev.metaKey || ev.ctrlKey) ||
-    ev.altKey ||
-    ev.shiftKey ||
-    ev.key.toLowerCase() !== 'f'
+    !(event.metaKey || event.ctrlKey) ||
+    event.altKey ||
+    event.shiftKey ||
+    event.key.toLowerCase() !== 'f'
   ) {
     return;
   }
 
-  ev.preventDefault();
+  event.preventDefault();
   field.focus();
   field.select();
 }

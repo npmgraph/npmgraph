@@ -10,7 +10,9 @@ import {
 } from './ModuleCache.ts';
 
 vi.mock('./fetchJson.ts', () => ({ default: vi.fn() }));
-vi.mock('./registry-util.ts', () => ({ getRegistry: () => 'test://registry' }));
+vi.mock('./registry-util.ts', () => ({
+  getRegistry: () => 'test://registry',
+}));
 
 const local = (pkg: object) =>
   cacheLocalPackage(pkg as unknown as PackumentVersion);

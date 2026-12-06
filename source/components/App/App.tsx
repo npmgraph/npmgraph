@@ -3,12 +3,13 @@ import { ErrorBoundary } from 'react-error-boundary';
 import { useActivity } from '../../hooks/useActivity.ts';
 import useExternalInput from '../../hooks/useExternalInput.ts';
 import { useIsTightScreen } from '../../hooks/useIsTightScreen.ts';
+import useLocation, { isInputLocation } from '../../hooks/useLocation.ts';
 import { useQuery } from '../../hooks/useQuery.ts';
 import useReportOnly from '../../hooks/useReportOnly.ts';
 import { useTab } from '../../hooks/useTab.ts';
 import { useTabScroll } from '../../hooks/useTabScroll.ts';
+import { PaneType } from '../../lib/constants.ts';
 import { cn } from '../../lib/dom.ts';
-import { useGlobalState } from '../../lib/GlobalStore.ts';
 import AppHeader from '../AppHeader.tsx';
 import ErrorFallback from '../ErrorFallback.tsx';
 import Flash from '../Flash/Flash.tsx';
@@ -25,13 +26,13 @@ export default function App() {
   const activity = useActivity();
   const [query] = useQuery();
   const isTightScreen = useIsTightScreen();
-  const [isGraphVisible, setGraphVisible] = useGlobalState('isGraphVisible');
+  const [currentLocation] = useLocation();
   const [isReportOnly] = useReportOnly();
-  const [tab] = useTab();
+  const [tab, , showGraph] = useTab();
+  const isGraphVisible = isTightScreen && tab === PaneType.NONE;
   useExternalInput();
 
-  // On mobile, show the graph when the query changes. The initial query is
-  // handled by the initial state, which respects deep links to a tab.
+  // On mobile, show the graph when the user enters a query
   const queryKey = query.join(',');
   const previousQueryKeyRef = useRef(queryKey);
   useEffect(() => {
@@ -40,10 +41,10 @@ export default function App() {
     }
 
     previousQueryKeyRef.current = queryKey;
-    if (isTightScreen && queryKey !== '') {
-      setGraphVisible(true);
+    if (queryKey !== '' && !isReportOnly && isInputLocation(currentLocation)) {
+      showGraph();
     }
-  }, [queryKey, isTightScreen, setGraphVisible]);
+  }, [currentLocation, isReportOnly, queryKey, showGraph]);
 
   // On mobile the graph is a tab too, which shares the page's scroll with the others
   useTabScroll(
@@ -63,8 +64,7 @@ export default function App() {
     );
   }
 
-  // On mobile the graph is a tab. It stays mounted when hidden, otherwise
-  // it'd be laid out again every time the user comes back to it.
+  // On mobile the graph is a tab. It stays mounted when hidden, otherwise it'd be laid out again every time the user comes back to it.
   const isGraphHidden = isReportOnly || (isTightScreen && !isGraphVisible);
 
   return (
@@ -73,8 +73,7 @@ export default function App() {
       <div
         className={cn(styles.root, {
           [styles.loading]: activity.total > 0,
-          [styles.graphScrolls]:
-            isTightScreen && isGraphVisible && !isReportOnly,
+          [styles.graphScrolls]: isGraphVisible && !isReportOnly,
         })}
       >
         <div className={styles.stickyTop}>

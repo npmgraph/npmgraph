@@ -4,11 +4,11 @@ import * as styles from './Gravatar.module.css';
 import { SectionOpenedContext } from './SectionOpenedContext.ts';
 
 const sha256 = async (text: string) => {
-  const buf = await crypto.subtle.digest(
+  const buffer = await crypto.subtle.digest(
     'SHA-256',
     new TextEncoder().encode(text),
   );
-  return [...new Uint8Array(buf)]
+  return [...new Uint8Array(buffer)]
     .map(b => b.toString(16).padStart(2, '0'))
     .join('');
 };

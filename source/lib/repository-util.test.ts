@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import Module from './Module.ts';
-import { getRepoUrlForModule } from './repo-util.ts';
+import { getRepositoryUrlForModule } from './repository-util.ts';
 
-describe('getRepoUrlForModule', () => {
+describe('getRepositoryUrlForModule', () => {
   it('should extract GitHub URL from repository.url field', () => {
     const module = new Module({
       name: 'test',
@@ -13,7 +13,7 @@ describe('getRepoUrlForModule', () => {
       },
     });
 
-    const result = getRepoUrlForModule(module);
+    const result = getRepositoryUrlForModule(module);
     expect(result).toBe('https://github.com/facebook/react');
   });
 
@@ -24,7 +24,7 @@ describe('getRepoUrlForModule', () => {
       repository: 'github:user/repo',
     });
 
-    const result = getRepoUrlForModule(module);
+    const result = getRepositoryUrlForModule(module);
     expect(result).toBe('https://github.com/user/repo');
   });
 
@@ -35,7 +35,7 @@ describe('getRepoUrlForModule', () => {
       homepage: 'https://github.com/user/repo',
     });
 
-    const result = getRepoUrlForModule(module);
+    const result = getRepositoryUrlForModule(module);
     expect(result).toBe('https://github.com/user/repo');
   });
 
@@ -48,7 +48,7 @@ describe('getRepoUrlForModule', () => {
       },
     });
 
-    const result = getRepoUrlForModule(module);
+    const result = getRepositoryUrlForModule(module);
     expect(result).toBe('https://github.com/user/repo');
   });
 
@@ -63,7 +63,7 @@ describe('getRepoUrlForModule', () => {
       homepage: 'https://github.com/other/repo',
     });
 
-    const result = getRepoUrlForModule(module);
+    const result = getRepositoryUrlForModule(module);
     expect(result).toBe('https://github.com/real/repo');
   });
 
@@ -74,7 +74,7 @@ describe('getRepoUrlForModule', () => {
       homepage: 'https://example.com',
     });
 
-    const result = getRepoUrlForModule(module);
+    const result = getRepositoryUrlForModule(module);
     expect(result).toBe(undefined);
   });
 
@@ -88,7 +88,7 @@ describe('getRepoUrlForModule', () => {
       },
     });
 
-    const result = getRepoUrlForModule(module);
+    const result = getRepositoryUrlForModule(module);
     expect(result).toBe('https://gitlab.com/user/repo');
   });
 
@@ -102,7 +102,7 @@ describe('getRepoUrlForModule', () => {
       },
     });
 
-    const result = getRepoUrlForModule(module);
+    const result = getRepositoryUrlForModule(module);
     expect(result).toBe('https://github.com/user/repo');
   });
 
@@ -116,7 +116,7 @@ describe('getRepoUrlForModule', () => {
       },
     });
 
-    const result = getRepoUrlForModule(module);
+    const result = getRepositoryUrlForModule(module);
     expect(result).toBe('https://github.com/drewyoung1/armyjs');
   });
 
@@ -130,7 +130,7 @@ describe('getRepoUrlForModule', () => {
       },
     });
 
-    const result = getRepoUrlForModule(module);
+    const result = getRepositoryUrlForModule(module);
     expect(result).toBe('https://github.com/uuidjs/uuid');
   });
 
@@ -144,7 +144,7 @@ describe('getRepoUrlForModule', () => {
       },
     });
 
-    const result = getRepoUrlForModule(module);
+    const result = getRepositoryUrlForModule(module);
     expect(result).toBe('https://bitbucket.org/user/repo');
   });
 
@@ -155,7 +155,7 @@ describe('getRepoUrlForModule', () => {
       homepage: 'https://github.com/user/repo/pulls',
     });
 
-    const result = getRepoUrlForModule(module);
+    const result = getRepositoryUrlForModule(module);
     expect(result).toBe('https://github.com/user/repo');
   });
 
@@ -166,7 +166,7 @@ describe('getRepoUrlForModule', () => {
       homepage: 'https://github.com/user/repo/wiki',
     });
 
-    const result = getRepoUrlForModule(module);
+    const result = getRepositoryUrlForModule(module);
     expect(result).toBe('https://github.com/user/repo');
   });
 
@@ -176,7 +176,7 @@ describe('getRepoUrlForModule', () => {
       version: '1.0.0',
     });
 
-    const result = getRepoUrlForModule(module);
+    const result = getRepositoryUrlForModule(module);
     expect(result).toBe(undefined);
   });
 
@@ -187,7 +187,7 @@ describe('getRepoUrlForModule', () => {
       bugs: 'https://github.com/user/repo/issues',
     });
 
-    const result = getRepoUrlForModule(module);
+    const result = getRepositoryUrlForModule(module);
     expect(result).toBe('https://github.com/user/repo');
   });
 });

@@ -4,7 +4,9 @@ import fetchJson from './fetchJson.ts';
 import { getCachedPackument, getNPMPackument } from './PackumentCache.ts';
 
 vi.mock('./fetchJson.ts', () => ({ default: vi.fn() }));
-vi.mock('./registry-util.ts', () => ({ getRegistry: () => 'test://registry' }));
+vi.mock('./registry-util.ts', () => ({
+  getRegistry: () => 'test://registry',
+}));
 
 describe('getCachedPackument', () => {
   it('returns packuments once they have been fetched', async () => {

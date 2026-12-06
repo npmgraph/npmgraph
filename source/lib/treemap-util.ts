@@ -17,7 +17,7 @@ export type TreemapLeaf = {
   hiddenCount?: number;
 };
 
-// Note: dependencySizes is *sometimes* undefined.  E.g.
+// Note: dependencySizes is *sometimes* undefined. E.g.
 // https://bundlephobia.com/api/size?package=string_decoder%401.1.1
 // The module itself is listed among its dependencies, so it's left out
 function getDependencySizes({
@@ -80,7 +80,7 @@ export function layoutTreemap(
 
     treemap<Dependency>().size([w, h]).padding(2)(root);
 
-    return root.leaves().map((d, i, a): TreemapLeaf => {
+    return root.leaves().map((d, index, a): TreemapLeaf => {
       // Cast to rectangular node so we can get dimensions,
       const rd = d as unknown as HierarchyRectangularNode<Dependency>;
       return {
@@ -92,7 +92,7 @@ export function layoutTreemap(
         x1: rd.x1,
         y1: rd.y1,
         coverage: ((rd.x1 - rd.x0) * (rd.y1 - rd.y0)) / (w * h),
-        rank: i ? i / (a.length - 1) : 0,
+        rank: index ? index / (a.length - 1) : 0,
       };
     });
   };

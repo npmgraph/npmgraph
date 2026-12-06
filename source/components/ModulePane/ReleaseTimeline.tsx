@@ -7,7 +7,7 @@ import useMeasure from '../../hooks/useMeasure.ts';
 import { cn } from '../../lib/dom.ts';
 import { isDefined } from '../../lib/guards.ts';
 import type Module from '../../lib/Module.ts';
-import { Section } from '../ui/Section.tsx';
+import { CollapsibleSection } from '../ui/Section.tsx';
 import * as styles from './ReleaseTimeline.module.css';
 
 function timestring(t: number) {
@@ -45,10 +45,7 @@ type Release = {
 
 type Scale = (v: number) => number;
 
-/**
-Until a package reaches 1.0.0, its 0.x.0 releases are the breaking ones, so
-they're plotted like majors, but as minors (labelled "•1", "•2", etc.)
-*/
+/** Until a package reaches 1.0.0, its 0.x.0 releases are the breaking ones, so they're plotted like majors, but as minors (labelled "•1", "•2", etc.) */
 function hasOnlyZeroMajors(releases: Release[]) {
   return releases.every(r => r.semver.major === 0);
 }
@@ -154,9 +151,9 @@ function Legend({
   const itemWidth = width / kinds.length;
   return (
     <g className={styles.legend}>
-      {kinds.map((kind, i) => {
+      {kinds.map((kind, index) => {
         const r = Math.min(KIND_RADIUS[kind], 7);
-        const cx = x + i * itemWidth + 7;
+        const cx = x + index * itemWidth + 7;
         return (
           <g key={kind}>
             <g className={KIND_CLASS[kind]}>
@@ -246,7 +243,7 @@ export function ReleaseTimeline({ module }: { module: Module }) {
   }
 
   return (
-    <Section title="Release timeline">
+    <CollapsibleSection title="Release timeline">
       <svg ref={ref} viewBox={`0 0 ${w} ${h}`} className={styles.root}>
         <GridColumns
           scale={xScale}
@@ -297,6 +294,6 @@ export function ReleaseTimeline({ module }: { module: Module }) {
           isPreV1={isPreV1}
         />
       </svg>
-    </Section>
+    </CollapsibleSection>
   );
 }

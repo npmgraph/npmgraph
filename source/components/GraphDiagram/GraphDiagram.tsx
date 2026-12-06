@@ -13,7 +13,7 @@ import { $, $$optional } from 'select-dom';
 import useAsyncEffect from '../../hooks/useAsyncEffect.ts';
 import useCollapse from '../../hooks/useCollapse.ts';
 import useGraphSelection from '../../hooks/useGraphSelection.ts';
-import useHashParam from '../../hooks/useHashParam.ts';
+import useHashParameter from '../../hooks/useHashParameter.ts';
 import { useIsTightScreen } from '../../hooks/useIsTightScreen.ts';
 import useOnEsc from '../../hooks/useOnEsc.ts';
 import usePrevious from '../../hooks/usePrevious.ts';
@@ -55,7 +55,7 @@ const idSeen = new Set<unknown>();
 
 export default function GraphDiagram() {
   const [query] = useQuery();
-  const [sizing] = useHashParam(PARAM_SIZING);
+  const [sizing] = useHashParameter(PARAM_SIZING);
 
   return (
     <ErrorBoundary
@@ -74,13 +74,12 @@ function GraphDiagramInner() {
   const [graph] = useGlobalState('graph');
   const [query] = useQuery();
   const [collapse] = useCollapse();
-  const [colorize] = useHashParam(PARAM_COLORIZE);
+  const [colorize] = useHashParameter(PARAM_COLORIZE);
   const isTightScreen = useIsTightScreen();
 
   const handleGraphClick = useGraphClick();
 
-  // Nothing to show: every requested module failed to load
-  // (the graph can still be the one of the previous query while loading)
+  // Nothing to show: every requested module failed to load (the graph can still be the one of the previous query while loading)
   const isNotFound =
     graph?.entryModules.size === 0 &&
     query.length > 0 &&
@@ -98,7 +97,7 @@ function GraphDiagramInner() {
     [collapse],
   );
 
-  // Note: Graph rendering can take a significant amount of time.  It is also dependent on UI settings.
+  // Note: Graph rendering can take a significant amount of time. It is also dependent on UI settings.
   // Thus, it's broken up into different useEffect() actions, below.
   // Effect: Fetch modules
   useLoadGraph(isModuleVisible);
@@ -260,7 +259,9 @@ function GraphDiagramInner() {
               void transformRef.current?.fitToView({ maxScale: 1 });
             }}
           />
-          <GraphDiagramExportButtons />
+          {diagramElement && (
+            <GraphDiagramExportButtons diagramElement={diagramElement} />
+          )}
         </div>
       )}
       <NativeViewport
@@ -305,8 +306,7 @@ function scrollGraphIntoView(
     return;
   }
 
-  // Center the element in the viewport, but without moving the graph away from
-  // the edges (like when scrolling)
+  // Center the element in the viewport, but without moving the graph away from the edges (like when scrolling)
   const { scale, positionX, positionY } = transform.instance.state;
   const view = wrapper.getBoundingClientRect();
   const box = element.getBoundingClientRect();
@@ -348,7 +348,7 @@ function updateNodeSelection(si: SelectionInfo, isSelection: boolean) {
 
 function updateEdgeSelection(si: SelectionInfo, isSelection: boolean) {
   for (const edge of $$optional('svg g.edge')) {
-    const edgeTitle = $('title', edge)?.textContent ?? '';
+    const edgeTitle = $('title', edge).textContent ?? '';
     const isUpstream = si.upstreamEdgeKeys.has(edgeTitle);
     const isDownstream = si.downstreamEdgeKeys.has(edgeTitle);
     edge.classList.toggle('upstream', isSelection && isUpstream);
@@ -391,8 +391,7 @@ function updateSelection(
     if (scrollElement) {
       scrollGraphIntoView(scrollElement, transform, 300);
     } else {
-      // If no selection and we haven't already scrolled to the root node as part of
-      // the initial render, do that now
+      // If no selection and we haven't already scrolled to the root node as part of the initial render, do that now
       scrollGraphIntoView(
         select(`.${styles.graph} svg .node`).node() as HTMLElement,
         transform,
@@ -421,7 +420,7 @@ async function colorizeElement(
   try {
     color = await colorizer.colorForModule(m);
   } catch (error) {
-    console.warn(`Error colorizing ${m.name}: ${(error as Error).message}`);
+    reportError(new Error(`Error colorizing ${m.name}`, { cause: error }));
   }
 
   if (signal.aborted) {
@@ -452,11 +451,11 @@ async function colorizeGraph(
     return;
   }
 
-  const moduleEls = $$optional('g.node', svg);
+  const moduleElements = $$optional('g.node', svg);
 
   if (isSimpleColorizer(colorizer)) {
     // For each node in graph
-    for (const element of moduleEls) {
+    for (const element of moduleElements) {
       const moduleKey = element.dataset['module'];
       const m = moduleKey && getCachedModule(moduleKey);
       const elementPath = $('path', element);
@@ -473,7 +472,7 @@ async function colorizeGraph(
   } else {
     // Bundle up modules
     const modules: Module[] = [];
-    for (const element of moduleEls) {
+    for (const element of moduleElements) {
       const moduleKey = element.dataset['module'];
       const m = moduleKey && getCachedModule(moduleKey);
       if (m) {
@@ -488,7 +487,7 @@ async function colorizeGraph(
     }
 
     // Apply colors
-    for (const element of moduleEls) {
+    for (const element of moduleElements) {
       const moduleKey = element.dataset['module'];
       const m = moduleKey && getCachedModule(moduleKey);
       const elementPath = $('path', element);

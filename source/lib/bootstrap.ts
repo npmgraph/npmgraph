@@ -1,9 +1,9 @@
 /* eslint no-restricted-syntax: ["error", { "selector": "ImportDeclaration", "message": "Any imports increase the risk of unsupported syntax introduction. KISS, it's just a feature check" }] -- Described in the rule */
 
-function isValidJS(src: string) {
+function isValidJS(source: string) {
   try {
     // eslint-disable-next-line no-new-func, no-new, react-doctor/no-eval -- Only called with hard-coded snippets, to detect syntax support
-    new Function(src);
+    new Function(source);
     return true;
   } catch {
     return false;

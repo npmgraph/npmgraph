@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type HTMLProps } from 'react';
 import useCustomModuleLinks, {
   DEFAULT_CUSTOM_MODULE_LINKS,
 } from '../../hooks/useCustomModuleLinks.ts';
-import useHashParam from '../../hooks/useHashParam.ts';
+import useHashParameter from '../../hooks/useHashParameter.ts';
 import { parseCommaList } from '../../lib/array-util.ts';
 import { PARAM_DEPENDENCIES, PARAM_SIZING } from '../../lib/constants.ts';
 import { cn } from '../../lib/dom.ts';
@@ -18,7 +18,7 @@ import { ModuleLinkButton } from '../ModulePane/ModuleLinks.tsx';
 import ColorizeInput from '../ReportPane/ColorizeInput.tsx';
 import { Pane } from '../ui/Pane.tsx';
 import { CollapsibleSection } from '../ui/Section.tsx';
-import { Toggle } from '../ui/Toggle.tsx';
+import { Switch } from '../ui/Switch.tsx';
 import { ToolbarSection } from '../ui/Toolbar.tsx';
 import * as styles from './ViewPane.module.css';
 
@@ -38,8 +38,9 @@ export default function ViewPane(props: HTMLProps<HTMLDivElement>) {
   const customLinksRef = useRef<HTMLTextAreaElement>(null);
   const customLinksId = useId();
   const hasDefaultLinks = customLinks === DEFAULT_CUSTOM_MODULE_LINKS;
-  const [depTypes, setDepTypes] = useHashParam(PARAM_DEPENDENCIES);
-  const [sizing, setSizing] = useHashParam(PARAM_SIZING);
+  const [rawDependencyTypes, setDependencyTypes] =
+    useHashParameter(PARAM_DEPENDENCIES);
+  const [sizing, setSizing] = useHashParameter(PARAM_SIZING);
   const customLinksError = getCustomModuleLinksError(
     customLinks,
     PREVIEW_METADATA,
@@ -49,9 +50,9 @@ export default function ViewPane(props: HTMLProps<HTMLDivElement>) {
     customLinksRef.current?.setCustomValidity(customLinksError);
   }, [customLinksError]);
 
-  const dependencyTypes = parseCommaList(depTypes) as DependencyKey[];
+  const dependencyTypes = parseCommaList(rawDependencyTypes) as DependencyKey[];
 
-  const isIncludeDev = dependencyTypes.includes('devDependencies');
+  const isIncludeDevelopment = dependencyTypes.includes('devDependencies');
   const isIncludePeer = dependencyTypes.includes('peerDependencies');
 
   function setDependencyType(type: DependencyKey, shouldInclude: boolean) {
@@ -63,37 +64,37 @@ export default function ViewPane(props: HTMLProps<HTMLDivElement>) {
       nextTypes.delete(type);
     }
 
-    setDepTypes([...nextTypes].toSorted().join(','));
+    setDependencyTypes([...nextTypes].toSorted().join(','));
   }
 
   return (
     <Pane {...props}>
-      <Toggle
-        checked={isIncludeDev}
-        onChange={() => {
-          setDependencyType('devDependencies', !isIncludeDev);
+      <Switch
+        checked={isIncludeDevelopment}
+        onChange={isChecked => {
+          setDependencyType('devDependencies', isChecked);
         }}
       >
         Include devDependencies
-      </Toggle>
+      </Switch>
 
-      <Toggle
+      <Switch
         checked={isIncludePeer}
-        onChange={() => {
-          setDependencyType('peerDependencies', !isIncludePeer);
+        onChange={isChecked => {
+          setDependencyType('peerDependencies', isChecked);
         }}
       >
         Include peerDependencies
-      </Toggle>
+      </Switch>
 
-      <Toggle
+      <Switch
         checked={sizing === ''}
-        onChange={() => {
-          setSizing(sizing === undefined);
+        onChange={isChecked => {
+          setSizing(isChecked);
         }}
       >
         Size modules by unpacked size
-      </Toggle>
+      </Switch>
 
       <hr />
 

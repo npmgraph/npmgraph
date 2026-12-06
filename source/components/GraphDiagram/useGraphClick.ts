@@ -31,7 +31,7 @@ export default function useGraphClick() {
       event.preventDefault();
     }
 
-    const moduleKey = node ? $('title', node)?.textContent?.trim() : '';
+    const moduleKey = node ? $('title', node).textContent?.trim() : '';
     const module = moduleKey === '' ? undefined : getCachedModule(moduleKey);
 
     // Toggle exclude filter?

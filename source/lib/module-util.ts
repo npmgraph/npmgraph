@@ -4,10 +4,7 @@ export function isHttpModule(moduleKey: string) {
   return /^https?:\/\//i.test(moduleKey);
 }
 
-/**
-Like npm-cli, `user/repo` is a GitHub repo. Package names can't contain a slash
-unless they're scoped (`@scope/name`), so this isn't ambiguous.
-*/
+/** Like npm-cli, `user/repo` is a GitHub repo. Package names can't contain a slash unless they're scoped (`@scope/name`), so this isn't ambiguous. */
 export function resolveGitHubShorthand(moduleKey: string) {
   const match = /^(?<repo>[\w-]+\/[\w\-.]+)(?:#(?<ref>[^\s#]+))?$/.exec(
     moduleKey,
@@ -39,10 +36,10 @@ const decodeRef = (ref: string) =>
 /** Short description of where a package.json URL points to: `user/repo` (plus `#ref`, unless it's the default branch) for GitHub repos, the URL without protocol otherwise */
 export function describeUrlSource(url: URL) {
   if (url.host === 'raw.githubusercontent.com') {
-    const [owner, repo, ...segments] = url.pathname.split('/').filter(Boolean);
-    // Fully-qualified refs can contain slashes (`refs/heads/Feature/Branch`),
-    // so they're taken up to the file name; any directory is indistinguishable
-    // from the ref
+    const [owner, repository, ...segments] = url.pathname
+      .split('/')
+      .filter(Boolean);
+    // Fully-qualified refs can contain slashes (`refs/heads/Feature/Branch`), so they're taken up to the file name; any directory is indistinguishable from the ref
     const isFullRef =
       segments[0] === 'refs' && ['heads', 'tags'].includes(segments[1]!);
     const isTag = isFullRef && segments[1] === 'tags';
@@ -50,12 +47,12 @@ export function describeUrlSource(url: URL) {
       ? [segments.slice(2, -1).join('/'), segments.at(-1)]
       : segments;
 
-    if (owner && repo && ref && path.at(-1) === 'package.json') {
+    if (owner && repository && ref && path.at(-1) === 'package.json') {
       // HEAD is what GitHub shorthands resolve to, i.e. the default branch
       const isDefaultRef = !isTag && ['HEAD', 'main', 'master'].includes(ref);
       return isDefaultRef
-        ? `${owner}/${repo}`
-        : `${owner}/${repo}#${decodeRef(ref)}`;
+        ? `${owner}/${repository}`
+        : `${owner}/${repository}#${decodeRef(ref)}`;
     }
   }
 
@@ -108,27 +105,27 @@ export function resolveAlias(name: string, version: string) {
 }
 
 export function resolveDependencyAliases(pkg: PackumentVersion) {
-  // Only peers are dereferenced because they're looked up by package name. The
-  // other types keep their declared names, which overrides match against; they
-  // get resolved by getDependencyEntries()
-  for (const depType of ['peerDependencies']) {
+  // Only peers are dereferenced because they're looked up by package name. The other types keep their declared names, which overrides match against; they get resolved by getDependencyEntries()
+  for (const dependencyType of ['peerDependencies']) {
     type Dependencies = PackumentVersion['dependencies'];
-    const deps = pkg[depType as keyof PackumentVersion] as Dependencies;
-    if (!deps) {
+    const dependencies = pkg[
+      dependencyType as keyof PackumentVersion
+    ] as Dependencies;
+    if (!dependencies) {
       continue;
     }
 
-    if (deps.constructor !== Object) {
+    if (dependencies.constructor !== Object) {
       console.warn('Unexpected dependency object shape', {
-        depType,
+        dependencyType,
         moduleName: pkg.name,
         moduleVersion: pkg.version,
-        valueType: typeof deps,
+        valueType: typeof dependencies,
       });
       continue;
     }
 
-    for (const [name, version] of Object.entries(deps)) {
+    for (const [name, version] of Object.entries(dependencies)) {
       // Dereference npm:-prefixed aliases
       const match = ALIAS_RE.exec(version);
       if (!match) {
@@ -139,7 +136,11 @@ export function resolveDependencyAliases(pkg: PackumentVersion) {
 
       // Leave aliases that would replace another dependency as-is, e.g.
       // "foo": "^2" next to "foo-1": "npm:foo@^1". See resolveAlias()
-      if (groupName !== name && groupName && Object.hasOwn(deps, groupName)) {
+      if (
+        groupName !== name &&
+        groupName &&
+        Object.hasOwn(dependencies, groupName)
+      ) {
         continue;
       }
 
@@ -147,9 +148,9 @@ export function resolveDependencyAliases(pkg: PackumentVersion) {
       const groupSemver = match.groups!['semver'] ?? 'latest';
       console.log(`Resolving alias ${name} -> ${groupName}@${groupSemver}`);
       // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- Comes from Object.entries()
-      delete deps[name];
+      delete dependencies[name];
       if (groupName) {
-        deps[groupName] = groupSemver;
+        dependencies[groupName] = groupSemver;
       }
     }
   }

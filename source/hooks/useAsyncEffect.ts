@@ -2,13 +2,12 @@ import { useEffect, type DependencyList } from 'react';
 import { useErrorBoundary } from 'react-error-boundary';
 
 /**
-Like `useEffect`, but the callback is async and receives an `AbortSignal`
-that is aborted when the effect is cleaned up (before the next run or on unmount).
+Like `useEffect`, but the callback is async and receives an `AbortSignal` that is aborted when the effect is cleaned up (before the next run or on unmount).
 Errors are sent to the nearest error boundary, unless the effect was already cleaned up.
 */
 export default function useAsyncEffect(
   effect: (signal: AbortSignal) => Promise<void>,
-  deps: DependencyList,
+  dependencies: DependencyList,
 ) {
   const { showBoundary } = useErrorBoundary();
 
@@ -28,5 +27,5 @@ export default function useAsyncEffect(
       controller.abort();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `deps` are the caller's
-  }, deps);
+  }, dependencies);
 }

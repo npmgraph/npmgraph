@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import useAsyncEffect from '../../hooks/useAsyncEffect.ts';
 import useCollapse from '../../hooks/useCollapse.ts';
 import useDependencyTypes from '../../hooks/useDependencyTypes.ts';
-import useHashParam from '../../hooks/useHashParam.ts';
+import useHashParameter from '../../hooks/useHashParameter.ts';
 import { useQuery } from '../../hooks/useQuery.ts';
 import { PARAM_PACKAGES } from '../../lib/constants.ts';
 import { celebrate } from '../../lib/flash.ts';
@@ -32,7 +32,7 @@ export default function useLoadGraph(
 ) {
   const [query] = useQuery();
   // Pasted package.json files are in the hash, they can change without the query changing
-  const [packages] = useHashParam(PARAM_PACKAGES);
+  const [packages] = useHashParameter(PARAM_PACKAGES);
   const [collapse] = useCollapse();
   const dependencyTypes = useDependencyTypes();
 

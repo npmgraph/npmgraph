@@ -3,6 +3,8 @@ import { syncPackagesHash } from '../lib/ModuleCache.ts';
 import { urlPatch } from '../lib/url-util.ts';
 import { getActivity } from './useActivity.ts';
 
+const inputLocations = new WeakSet<URL>();
+
 function handleLocationUpdate() {
   syncPackagesHash();
   setGlobalState('location', new URL(location.href));
@@ -18,10 +20,13 @@ export function patchLocation(
   { isInput = false } = {},
 ) {
   const url = urlPatch(urlParts);
+  if (isInput) {
+    inputLocations.add(url);
+  }
+
   Object.freeze(url);
 
-  // Nothing is going to change (e.g. querying the same module twice), so make
-  // sure there's some feedback
+  // Nothing is going to change (e.g. querying the same module twice), so make sure there's some feedback
   if (isInput && url.href === location.href) {
     getActivity()?.startFor('Loading');
   }
@@ -35,6 +40,10 @@ export function patchLocation(
 
   // ... and also update our global cache of the value (notifies listeners)
   setGlobalState('location', url);
+}
+
+export function isInputLocation(url: URL) {
+  return inputLocations.has(url);
 }
 
 // Change the hash parameters. It reads the current hash, so updates never undo each other

@@ -35,13 +35,7 @@ export default {
       return 'green';
     }
 
-    let outdated;
-    try {
-      outdated = difference(module.version, latestVersion);
-    } catch (error) {
-      console.error(error);
-      return undefined;
-    }
+    const outdated = difference(module.version, latestVersion);
 
     switch (outdated) {
       case 'major':
