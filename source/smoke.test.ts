@@ -48,9 +48,9 @@ const toggle = (label: string) =>
 const appears = async (css: string, text?: RegExp) =>
   vi.waitFor(
     () => {
-      const els = $$(css);
+      const elements = $$(css);
       expect(
-        text ? els.filter(element => text.test(element.textContent)) : els,
+        text ? elements.filter(element => text.test(element.textContent)) : elements,
       ).not.toHaveLength(0);
     },
     { timeout: TIMEOUT },

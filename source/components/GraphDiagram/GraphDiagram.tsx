@@ -444,11 +444,11 @@ async function colorizeGraph(
     return;
   }
 
-  const moduleEls = $$optional('g.node', svg);
+  const moduleElements = $$optional('g.node', svg);
 
   if (isSimpleColorizer(colorizer)) {
     // For each node in graph
-    for (const element of moduleEls) {
+    for (const element of moduleElements) {
       const moduleKey = element.dataset['module'];
       const m = moduleKey && getCachedModule(moduleKey);
       const elementPath = $('path', element);
@@ -465,7 +465,7 @@ async function colorizeGraph(
   } else {
     // Bundle up modules
     const modules: Module[] = [];
-    for (const element of moduleEls) {
+    for (const element of moduleElements) {
       const moduleKey = element.dataset['module'];
       const m = moduleKey && getCachedModule(moduleKey);
       if (m) {
@@ -480,7 +480,7 @@ async function colorizeGraph(
     }
 
     // Apply colors
-    for (const element of moduleEls) {
+    for (const element of moduleElements) {
       const moduleKey = element.dataset['module'];
       const m = moduleKey && getCachedModule(moduleKey);
       const elementPath = $('path', element);

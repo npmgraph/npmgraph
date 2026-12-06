@@ -68,14 +68,14 @@ export default defineConfig([
       'unicorn/name-replacements': [
         'error',
         {
-          // TODO: Remove most exceptions
           replacements: {
             props: false,
             ref: false,
             refs: false,
             pkg: false,
-            fn: false,
-            func: { fn: true, function: false },
+            fn: { callback: true },
+            func: { callback: true, function: false },
+            els: { elements: true },
             args: false,
             arg: false,
             util: false,

@@ -4,14 +4,14 @@ import pMemoize from 'p-memoize';
 export default function memoizeRecent<
   Args extends [string, ...unknown[]],
   Result,
->(fn: (...args: Args) => Promise<Result>, limit = 5) {
+>(callback: (...args: Args) => Promise<Result>, limit = 5) {
   if (limit < 1) {
     throw new RangeError('limit must be at least 1');
   }
 
   const cache = new Map<string, Awaited<Result>>();
 
-  return pMemoize(fn, {
+  return pMemoize(callback, {
     cache: {
       has: key => cache.has(key),
       get(key) {
