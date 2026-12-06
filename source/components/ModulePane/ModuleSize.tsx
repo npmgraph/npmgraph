@@ -1,6 +1,6 @@
 import useDependencyTypes from '../../hooks/useDependencyTypes.ts';
 import { useGlobalState } from '../../lib/GlobalStore.ts';
-import { foreachDownstream, hasDependencies } from '../../lib/graph-utility.ts';
+import { foreachDownstream, hasDependencies } from '../../lib/graph-util.ts';
 import type Module from '../../lib/Module.ts';
 import { CollapsibleSection } from '../ui/Section.tsx';
 import ModuleBundleSize from './ModuleBundleSize.tsx';

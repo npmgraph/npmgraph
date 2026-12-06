@@ -4,7 +4,7 @@ import { flashError } from './flash.ts';
 import { getModule, syncPackagesHash } from './ModuleCache.ts';
 
 vi.mock('./flash.ts', () => ({ flashError: vi.fn() }));
-vi.mock('./registry-utility.ts', () => ({
+vi.mock('./registry-util.ts', () => ({
   getRegistry: () => 'test://registry',
 }));
 

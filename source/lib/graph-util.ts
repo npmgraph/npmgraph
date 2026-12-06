@@ -7,7 +7,7 @@ import type {
   GraphModuleInfo,
   GraphState,
 } from './graph-types.ts';
-import { getModuleKey, resolveAlias } from './module-utility.ts';
+import { getModuleKey, resolveAlias } from './module-util.ts';
 import type Module from './Module.ts';
 import { getModule } from './ModuleCache.ts';
 import {
@@ -16,8 +16,8 @@ import {
   isOverrides,
   resolveOverrideRefs,
   type Overrides,
-} from './overrides-utility.ts';
-import { isOptionalPeerDependency } from './peer-dependency-utility.ts';
+} from './overrides-util.ts';
+import { isOptionalPeerDependency } from './peer-dependency-util.ts';
 
 export type {
   DependencyKey,

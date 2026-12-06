@@ -3,10 +3,10 @@ import useCustomModuleLinks, {
   DEFAULT_CUSTOM_MODULE_LINKS,
 } from '../../hooks/useCustomModuleLinks.ts';
 import useHashParameter from '../../hooks/useHashParameter.ts';
-import { parseCommaList } from '../../lib/array-utility.ts';
+import { parseCommaList } from '../../lib/array-util.ts';
 import { PARAM_DEPENDENCIES, PARAM_SIZING } from '../../lib/constants.ts';
 import { cn } from '../../lib/dom.ts';
-import type { DependencyKey } from '../../lib/graph-utility.ts';
+import type { DependencyKey } from '../../lib/graph-util.ts';
 import { Button } from '../Button.tsx';
 import RegistryInput from '../InfoPane/RegistryInput.tsx';
 import {

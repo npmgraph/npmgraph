@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { PARAM_SECTION } from '../lib/constants.ts';
-import { hashGet } from '../lib/url-utility.ts';
+import { hashGet } from '../lib/url-util.ts';
 import useHashParameter from './useHashParameter.ts';
 
 // The only section that gets scrolled to by itself is the one in the URL on page load

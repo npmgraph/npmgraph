@@ -1,8 +1,5 @@
 import { satisfies } from 'verkit';
-import type {
-  GraphModuleInfo,
-  GraphState,
-} from '../../../lib/graph-utility.ts';
+import type { GraphModuleInfo, GraphState } from '../../../lib/graph-util.ts';
 import type Module from '../../../lib/Module.ts';
 
 export type PeerDependencyInfo = {

@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import fetchJson from './fetchJson.ts';
-import { getGraphForQuery } from './graph-utility.ts';
+import { getGraphForQuery } from './graph-util.ts';
 import { clearModuleCache } from './ModuleCache.ts';
 
 vi.mock('./fetchJson.ts', () => ({ default: vi.fn() }));
-vi.mock('./registry-utility.ts', () => ({
+vi.mock('./registry-util.ts', () => ({
   getRegistry: () => 'test://registry',
 }));
 

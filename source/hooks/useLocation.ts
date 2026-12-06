@@ -1,6 +1,6 @@
 import { setGlobalState, useGlobalState } from '../lib/GlobalStore.ts';
 import { syncPackagesHash } from '../lib/ModuleCache.ts';
-import { urlPatch } from '../lib/url-utility.ts';
+import { urlPatch } from '../lib/url-util.ts';
 import { getActivity } from './useActivity.ts';
 
 const inputLocations = new WeakSet<URL>();

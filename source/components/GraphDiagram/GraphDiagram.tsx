@@ -30,10 +30,7 @@ import {
   type ColorName,
 } from '../../lib/constants.ts';
 import { useGlobalState } from '../../lib/GlobalStore.ts';
-import {
-  gatherSelectionInfo,
-  type GraphState,
-} from '../../lib/graph-utility.ts';
+import { gatherSelectionInfo, type GraphState } from '../../lib/graph-util.ts';
 import type Module from '../../lib/Module.ts';
 import {
   getCachedModule,
@@ -49,7 +46,7 @@ import { GraphDiagramZoomButtons } from './GraphDiagramZoomButtons.tsx';
 import useDiagramElement from './useDiagramElement.ts';
 import useGraphClick from './useGraphClick.ts';
 import useLoadGraph from './useLoadGraph.ts';
-import { clampPosition, getFitScale } from './viewport-utility.ts';
+import { clampPosition, getFitScale } from './viewport-util.ts';
 
 const isTouchscreen = globalThis.matchMedia('(pointer: coarse)').matches;
 const idSeen = new Set<unknown>();

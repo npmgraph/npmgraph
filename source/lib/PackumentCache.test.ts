@@ -4,7 +4,7 @@ import fetchJson from './fetchJson.ts';
 import { getCachedPackument, getNPMPackument } from './PackumentCache.ts';
 
 vi.mock('./fetchJson.ts', () => ({ default: vi.fn() }));
-vi.mock('./registry-utility.ts', () => ({
+vi.mock('./registry-util.ts', () => ({
   getRegistry: () => 'test://registry',
 }));
 

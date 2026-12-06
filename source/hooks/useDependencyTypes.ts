@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
-import { parseCommaList } from '../lib/array-utility.ts';
+import { parseCommaList } from '../lib/array-util.ts';
 import { PARAM_DEPENDENCIES } from '../lib/constants.ts';
-import type { DependencyKey } from '../lib/graph-utility.ts';
+import type { DependencyKey } from '../lib/graph-util.ts';
 import useHashParameter from './useHashParameter.ts';
 
 /** The types of dependencies to include in the graph. The set is stable, so it can be used in effects. */
