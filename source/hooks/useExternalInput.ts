@@ -6,11 +6,19 @@ import * as styles from './useExternalInput.module.css';
 
 let dragEnterCounter = 0;
 
+// Only handle file drags; let the browser handle links, text, etc.
+const hasFiles = (event: DragEvent) =>
+  event.dataTransfer?.types.includes('Files');
+
 function updateDragOverlay() {
   document.documentElement.classList.toggle(styles.root, dragEnterCounter > 0);
 }
 
 function onDrop(event: DragEvent) {
+  if (!hasFiles(event)) {
+    return;
+  }
+
   dragEnterCounter = 0;
   updateDragOverlay();
 
@@ -78,16 +86,26 @@ function onPaste(event: ClipboardEvent): void {
 // Must inform the browser that we'll handle the `drop` event
 // https://stackoverflow.com/a/21341021
 function onDragOver(event: DragEvent) {
-  event.preventDefault();
+  if (hasFiles(event)) {
+    event.preventDefault();
+  }
 }
 
 // Show overlay. `dragenter` is fired repeatedly for any random element that we glide over, not just on `globalThis`, so we need to keep track of how many nested elements we're inside
-function onDragEnter() {
+function onDragEnter(event: DragEvent) {
+  if (!hasFiles(event)) {
+    return;
+  }
+
   dragEnterCounter++;
   updateDragOverlay();
 }
 
-function onDragLeave() {
+function onDragLeave(event: DragEvent) {
+  if (!hasFiles(event)) {
+    return;
+  }
+
   dragEnterCounter--;
   updateDragOverlay();
 }
