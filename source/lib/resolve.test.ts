@@ -20,7 +20,7 @@ vi.mock('./registry-util.ts', () => ({
 
 const add = (
   name: string,
-  versions: Record<string, object>,
+  versions: Record<string, Record<string, unknown>>,
   tags: Record<string, string> = {},
 ) =>
   packuments.set(name, {
@@ -34,7 +34,7 @@ const add = (
     ),
   } as unknown as Packument);
 
-const root = (rest: object) => add('root', { '1.0.0': rest });
+const root = (rest: Record<string, unknown>) => add('root', { '1.0.0': rest });
 
 const graph = async (
   types: DependencyKey[] = ['dependencies'],
