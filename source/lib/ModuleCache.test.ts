@@ -14,7 +14,7 @@ vi.mock('./registry-util.ts', () => ({
   getRegistry: () => 'test://registry',
 }));
 
-const local = (pkg: object) =>
+const local = (pkg: Record<string, unknown>) =>
   cacheLocalPackage(pkg as unknown as PackumentVersion);
 
 describe('local packages', () => {

@@ -32,7 +32,6 @@ const disabledRules = [
   '@typescript-eslint/naming-convention', // I don't see this happening
   '@typescript-eslint/no-empty-function', // No reason to enforce this
   'import-x/order', // Handled by prettier-plugin-sort-imports
-  '@typescript-eslint/no-restricted-types', // TODO: drop exception after https://github.com/xojs/eslint-config-xo/issues/138
   '@typescript-eslint/strict-boolean-expressions', // Too strict
   'capitalized-comments',
   'no-warning-comments',
@@ -132,10 +131,6 @@ export default defineConfig([
         { cases: { kebabCase: true, camelCase: true, pascalCase: true } },
       ],
     },
-  },
-  {
-    files: ['README.md'],
-    rules: { 'unicorn/filename-case': 'off' },
   },
   // Keep this last so that it overrides every rule enabled above
   {

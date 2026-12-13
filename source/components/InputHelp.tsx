@@ -31,7 +31,7 @@ export function InputExamples() {
         <QueryLink
           className={styles.chip}
           component={Button}
-          query={['cross-env@6', 'rimraf']}
+          query={['glob@13', 'glob@15']}
           title="Multiple module names, with optional versions"
         />
         <QueryLink
