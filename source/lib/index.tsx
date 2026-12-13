@@ -24,7 +24,7 @@ globalThis.addEventListener('vite:preloadError', event => {
     return;
   }
 
-  sessionStorage.setItem('preloadReloaded', now.toString());
+  sessionStorage.setItem('preloadReloaded', String(now));
 
   globalThis.location.reload();
 });

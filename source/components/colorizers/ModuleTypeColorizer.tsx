@@ -105,16 +105,19 @@ function detectFile(file: string, pkgType: PackageModuleType) {
 }
 
 // Infer dual support if there's an explicit import or require in combination with a default export
-function detectConditions(exports: object, pkgType: PackageModuleType) {
-  const defaultValue = 'default' in exports && exports.default;
-  const hasImport = 'import' in exports && Boolean(exports.import);
-  const hasRequire = 'require' in exports && Boolean(exports.require);
+function detectConditions(
+  exports: { default?: unknown; import?: unknown; require?: unknown },
+  pkgType: PackageModuleType,
+) {
+  const hasDefault = Boolean(exports.default);
+  const hasImport = Boolean(exports.import);
+  const hasRequire = Boolean(exports.require);
 
-  if (hasImport || (defaultValue && hasRequire)) {
+  if (hasImport || (hasDefault && hasRequire)) {
     pkgType.esm = true;
   }
 
-  if (hasRequire || (defaultValue && hasImport)) {
+  if (hasRequire || (hasDefault && hasImport)) {
     pkgType.cjs = true;
   }
 }

@@ -21,10 +21,10 @@ export type TreemapLeaf = {
 // https://bundlephobia.com/api/size?package=string_decoder%401.1.1
 // The module itself is listed among its dependencies, so it's left out
 function getDependencySizes({
-  dependencySizes,
+  dependencySizes = [],
   name,
-}: BundlePhobiaData): BundlePhobiaData['dependencySizes'] {
-  return (dependencySizes ?? []).filter(d => d.name !== name);
+}: Partial<BundlePhobiaData>): BundlePhobiaData['dependencySizes'] {
+  return dependencySizes.filter(d => d.name !== name);
 }
 
 export function hasTreemap(data: BundlePhobiaData): boolean {
