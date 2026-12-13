@@ -52,15 +52,51 @@ function lockPageZoom() {
   };
 }
 
+let stopGlide = () => {};
+
+// Keeps scrolling after the mouse is released, slowing down like a swipe on a touch screen
+function glide(scroller: HTMLElement, velocityX: number, velocityY: number) {
+  let last = performance.now();
+  let frame = requestAnimationFrame(function step(now) {
+    const elapsed = now - last;
+    last = now;
+    const friction = 0.995 ** elapsed;
+    velocityX *= friction;
+    velocityY *= friction;
+    scroller.scrollBy({
+      left: velocityX * elapsed,
+      top: velocityY * elapsed,
+      behavior: 'instant',
+    });
+
+    if (Math.hypot(velocityX, velocityY) > 0.02) {
+      frame = requestAnimationFrame(step);
+    }
+  });
+
+  stopGlide = () => {
+    cancelAnimationFrame(frame);
+  };
+}
+
 // Dragging with the mouse scrolls the graph, touch and trackpads scroll natively
 function pan(event: PointerEvent<HTMLElement>) {
+  stopGlide();
   if (event.pointerType !== 'mouse' || event.button !== 0) {
     return;
   }
 
   const scroller = event.currentTarget;
   let { clientX, clientY } = event;
+  let lastTime = event.timeStamp;
+  let velocityX = 0;
+  let velocityY = 0;
   const onMove = (move: globalThis.PointerEvent) => {
+    const elapsed = Math.max(move.timeStamp - lastTime, 1);
+    // Smoothed, in pixels per millisecond
+    velocityX = 0.2 * velocityX + (0.8 * (clientX - move.clientX)) / elapsed;
+    velocityY = 0.2 * velocityY + (0.8 * (clientY - move.clientY)) / elapsed;
+    lastTime = move.timeStamp;
     scroller.scrollBy({
       left: clientX - move.clientX,
       top: clientY - move.clientY,
@@ -72,8 +108,12 @@ function pan(event: PointerEvent<HTMLElement>) {
   document.addEventListener('pointermove', onMove);
   document.addEventListener(
     'pointerup',
-    () => {
+    up => {
       document.removeEventListener('pointermove', onMove);
+      // Holding still before releasing doesn't throw the graph
+      if (up.timeStamp - lastTime < 80) {
+        glide(scroller, velocityX, velocityY);
+      }
     },
     { once: true },
   );
