@@ -6,4 +6,4 @@ When creating a pull request, use a Conventional Commit PR title in the format `
 
 ## URL API Documentation
 
-When changing code that reads, writes, adds, removes, or changes the behavior or accepted values of URL search or hash parameters, update the `URL API` section in `README.md` in the same change. Keep the documented fields, defaults, value formats, and examples aligned with the implementation.
+When changing code that reads, writes, adds, removes, or changes the behavior or accepted values of URL search or hash parameters, update the `URL API` section in `readme.md` in the same change. Keep the documented fields, defaults, value formats, and examples aligned with the implementation.

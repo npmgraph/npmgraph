@@ -42,7 +42,7 @@
   ],
   "dependencies": {
     "@bugsnag/js": "^9.1.0",
-    "@hpcc-js/wasm-graphviz": "^1.32.0",
+    "@hpcc-js/wasm-graphviz": "^1.32.1",
     "@visx/axis": "^4.0.0",
     "@visx/grid": "^4.0.0",
     "@visx/scale": "^4.0.0",
@@ -78,8 +78,8 @@
     "@typescript/native": "npm:typescript@^7.0.2",
     "@vitejs/plugin-react": "^6.3.1",
     "@vitest/browser-playwright": "^5.1.2",
-    "eslint": "^10.16.0",
-    "eslint-config-xo": "^8.0.0",
+    "eslint": "^10.17.0",
+    "eslint-config-xo": "^9.0.0",
     "eslint-config-xo-react": "^0.34.0",
     "eslint-formatter-unix": "^9.0.1",
     "eslint-plugin-byo": "^1.0.1",
@@ -96,6 +96,9 @@
     "vite": "^8.4.1",
     "vite-plugin-svgr": "^5.2.0",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "eslint-plugin-unicorn": "^81.0.1"
   },
   "browserslist": [
     "last 2 Chrome versions",
