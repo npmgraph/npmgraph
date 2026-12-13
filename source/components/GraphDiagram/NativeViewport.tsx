@@ -302,6 +302,8 @@ export default function NativeViewport({
           unlockPageZoomRef.current = undefined;
         }
 
+        // Where the graph is shown right now, out of bounds if needed
+        const shown = content.getBoundingClientRect();
         scaleRef.current = scale;
         scaleContent(sizerRef.current!, content, scale, isTight);
 
@@ -311,6 +313,23 @@ export default function NativeViewport({
           top: top + start.anchorY * scale - y,
           behavior: 'instant',
         });
+
+        // Settle into the bounds instead of snapping
+        const settled = content.getBoundingClientRect();
+        const dx = shown.left - settled.left;
+        const dy = shown.top - settled.top;
+        if (
+          (Math.abs(dx) >= 1 || Math.abs(dy) >= 1) &&
+          !matchMedia('(prefers-reduced-motion: reduce)').matches
+        ) {
+          content.animate(
+            [
+              { transform: `translate(${dx}px, ${dy}px) scale(${scale})` },
+              { transform: `scale(${scale})` },
+            ],
+            { duration: 200, easing: 'ease-out' },
+          );
+        }
         onScaleChange(scale);
       }
 
