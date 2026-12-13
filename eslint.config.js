@@ -133,6 +133,10 @@ export default defineConfig([
       ],
     },
   },
+  {
+    files: ['README.md'],
+    rules: { 'unicorn/filename-case': 'off' },
+  },
   // Keep this last so that it overrides every rule enabled above
   {
     rules: Object.fromEntries(disabledRules.map(rule => [rule, 'off'])),
