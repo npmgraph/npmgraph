@@ -330,6 +330,7 @@ export default function NativeViewport({
             { duration: 200, easing: 'ease-out' },
           );
         }
+
         onScaleChange(scale);
       }
 
