@@ -7,6 +7,7 @@ import useLocation, { isInputLocation } from '../../hooks/useLocation.ts';
 import { useQuery } from '../../hooks/useQuery.ts';
 import useReportOnly from '../../hooks/useReportOnly.ts';
 import { useTab } from '../../hooks/useTab.ts';
+import { useTabScroll } from '../../hooks/useTabScroll.ts';
 import { PaneType } from '../../lib/constants.ts';
 import { cn } from '../../lib/dom.ts';
 import AppHeader from '../AppHeader.tsx';
@@ -45,6 +46,14 @@ export default function App() {
     }
   }, [currentLocation, isReportOnly, queryKey, showGraph]);
 
+  // On mobile the graph is a tab too, which shares the page's scroll with the others
+  useTabScroll(
+    'graph',
+    queryKey,
+    isTightScreen,
+    isTightScreen && isGraphVisible && !isReportOnly && queryKey !== '',
+  );
+
   if (query.length === 0) {
     return (
       <>
@@ -64,7 +73,7 @@ export default function App() {
       <div
         className={cn(styles.root, {
           [styles.loading]: activity.total > 0,
-          [styles.fixedHeight]: isGraphVisible && !isReportOnly,
+          [styles.graphScrolls]: isGraphVisible && !isReportOnly,
         })}
       >
         <div className={styles.stickyTop}>
